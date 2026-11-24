@@ -1,0 +1,35 @@
+import "./lib.not": panel as box, label;
+import "./common.not": *;
+
+fn Block.banner(self) -> Block {
+  callout("banner", self)
+}
+
+fn decorate<C: Type>(content: C) -> C
+where C == Inline || C == Block
+{
+  match C {
+    Inline => strong[#content],
+    Block => callout("note")[
+      #content
+    ],
+    _ => compile_error("unreachable"),
+  }
+}
+
+fn count(xs: List<Int>) -> Int {
+  let base = 1_000;
+  base + xs.len()
+}
+
+fn items(xs: List<String>) -> Block {
+  let rows = for x in xs {
+    para(text(x))
+  };
+  blocks(rows)
+}
+
+/* external declarations with nested /* comments */ */
+fn diagram(source: String) -> Block;
+fn badge(label: String, count: Int) -> Inline;
+fn 中文(值: String) -> Inline;

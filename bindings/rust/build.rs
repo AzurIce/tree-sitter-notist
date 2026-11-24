@@ -5,7 +5,6 @@ fn main() {
     println!("cargo:rerun-if-changed=vendor/tree-sitter-markdown");
     for (directory, library) in [
         ("src", "tree-sitter-notist"),
-        ("notist-code/src", "tree-sitter-notist-code"),
         ("notist-markdown/src", "tree-sitter-notist-markdown"),
         (
             "notist-markdown-inline/src",

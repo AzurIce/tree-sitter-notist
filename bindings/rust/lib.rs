@@ -1,38 +1,30 @@
-//! Tree-sitter parsers for Notist markup, signatures and Markdown frontends.
+//! Tree-sitter parsers for Notist (`.not`) code modules and Markdown documents.
 //!
 //! ```
 //! let mut parser = tree_sitter::Parser::new();
 //! parser.set_language(&tree_sitter_notist::LANGUAGE.into()).unwrap();
-//! let tree = parser.parse("= Hello\n#strong[Notist]", None).unwrap();
+//! let tree = parser.parse("fn greet(name: String) -> Inline { [Hello #name] }", None).unwrap();
 //! assert!(!tree.root_node().has_error());
 //! ```
 use tree_sitter_language::LanguageFn;
 
 unsafe extern "C" {
     fn tree_sitter_notist() -> *const ();
-    fn tree_sitter_notist_code() -> *const ();
     fn tree_sitter_notist_markdown() -> *const ();
     fn tree_sitter_notist_markdown_inline() -> *const ();
 }
 
-/// `.not` markup; the entry point never guesses a mode from the source.
+/// `.not` code modules. Use `INJECTIONS_QUERY` to parse Markdown inside `[...]` literals.
 pub const LANGUAGE: LanguageFn = unsafe { LanguageFn::from_raw(tree_sitter_notist) };
-/// `.notc` content function declarations.
-pub const CODE_LANGUAGE: LanguageFn = unsafe { LanguageFn::from_raw(tree_sitter_notist_code) };
 pub const NODE_TYPES: &str = include_str!("../../src/node-types.json");
-pub const CODE_NODE_TYPES: &str = include_str!("../../notist-code/src/node-types.json");
 pub const HIGHLIGHTS_QUERY: &str = include_str!("../../queries/highlights.scm");
+pub const INJECTIONS_QUERY: &str = include_str!("../../queries/injections.scm");
 pub const FOLDS_QUERY: &str = include_str!("../../queries/folds.scm");
 pub const INDENTS_QUERY: &str = include_str!("../../queries/indents.scm");
 pub const OUTLINE_QUERY: &str = include_str!("../../queries/outline.scm");
 pub const BRACKETS_QUERY: &str = include_str!("../../queries/brackets.scm");
-pub const CODE_HIGHLIGHTS_QUERY: &str = include_str!("../../notist-code/queries/highlights.scm");
-pub const CODE_FOLDS_QUERY: &str = include_str!("../../notist-code/queries/folds.scm");
-pub const CODE_INDENTS_QUERY: &str = include_str!("../../notist-code/queries/indents.scm");
-pub const CODE_OUTLINE_QUERY: &str = include_str!("../../notist-code/queries/outline.scm");
-pub const CODE_BRACKETS_QUERY: &str = include_str!("../../notist-code/queries/brackets.scm");
 
-/// `.nmd` / `.notmd` Markdown blocks. Use the injection queries with the inline language.
+/// `.nmd` / `.notmd` / opt-in `.md` Markdown blocks. Use the injection queries with the inline language.
 pub const MARKDOWN_LANGUAGE: LanguageFn =
     unsafe { LanguageFn::from_raw(tree_sitter_notist_markdown) };
 /// Markdown inline syntax and Notist extensions; injected recursively into block trees.

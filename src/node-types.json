@@ -1,21 +1,5 @@
 [
   {
-    "type": "annotation",
-    "named": true,
-    "fields": {
-      "value": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "dict",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "arguments",
     "named": true,
     "fields": {},
@@ -394,6 +378,10 @@
           "named": true
         },
         {
+          "type": "expression_statement",
+          "named": true
+        },
+        {
           "type": "for_expression",
           "named": true
         },
@@ -453,49 +441,39 @@
     }
   },
   {
-    "type": "call",
+    "type": "code_import",
     "named": true,
     "fields": {
-      "arguments": {
+      "alias": {
         "multiple": false,
         "required": false,
         "types": [
           {
-            "type": "arguments",
+            "type": "identifier",
             "named": true
           }
         ]
       },
-      "body": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "content_block",
-            "named": true
-          }
-        ]
-      },
-      "comptime": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "comptime_arguments",
-            "named": true
-          }
-        ]
-      },
-      "name": {
+      "source": {
         "multiple": false,
         "required": true,
         "types": [
           {
-            "type": "path",
+            "type": "string",
             "named": true
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "import_member",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -685,7 +663,7 @@
     }
   },
   {
-    "type": "content_block",
+    "type": "comptime_parameters",
     "named": true,
     "fields": {},
     "children": {
@@ -693,91 +671,26 @@
       "required": false,
       "types": [
         {
-          "type": "annotation",
+          "type": "parameter",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "content_block",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "markdown_block_content",
           "named": true
         },
         {
-          "type": "call",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "divider",
-          "named": true
-        },
-        {
-          "type": "embed",
-          "named": true
-        },
-        {
-          "type": "emphasis",
-          "named": true
-        },
-        {
-          "type": "escape",
-          "named": true
-        },
-        {
-          "type": "explicit_break",
-          "named": true
-        },
-        {
-          "type": "heading",
-          "named": true
-        },
-        {
-          "type": "import_declaration",
-          "named": true
-        },
-        {
-          "type": "link",
-          "named": true
-        },
-        {
-          "type": "list_marker",
-          "named": true
-        },
-        {
-          "type": "markup_for_expression",
-          "named": true
-        },
-        {
-          "type": "math",
-          "named": true
-        },
-        {
-          "type": "raw_block",
-          "named": true
-        },
-        {
-          "type": "raw_inline",
-          "named": true
-        },
-        {
-          "type": "reference",
-          "named": true
-        },
-        {
-          "type": "strike",
-          "named": true
-        },
-        {
-          "type": "strong",
-          "named": true
-        },
-        {
-          "type": "table",
-          "named": true
-        },
-        {
-          "type": "text",
-          "named": true
-        },
-        {
-          "type": "wikilink",
+          "type": "markdown_inline_content",
           "named": true
         }
       ]
@@ -905,169 +818,91 @@
     }
   },
   {
-    "type": "embed",
-    "named": true,
-    "fields": {
-      "destination": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "link_destination",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "call",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "embed",
-          "named": true
-        },
-        {
-          "type": "emphasis",
-          "named": true
-        },
-        {
-          "type": "escape",
-          "named": true
-        },
-        {
-          "type": "explicit_break",
-          "named": true
-        },
-        {
-          "type": "import_declaration",
-          "named": true
-        },
-        {
-          "type": "link",
-          "named": true
-        },
-        {
-          "type": "markup_for_expression",
-          "named": true
-        },
-        {
-          "type": "math",
-          "named": true
-        },
-        {
-          "type": "raw_inline",
-          "named": true
-        },
-        {
-          "type": "reference",
-          "named": true
-        },
-        {
-          "type": "strike",
-          "named": true
-        },
-        {
-          "type": "strong",
-          "named": true
-        },
-        {
-          "type": "text",
-          "named": true
-        },
-        {
-          "type": "wikilink",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "emphasis",
+    "type": "expression_statement",
     "named": true,
     "fields": {},
     "children": {
-      "multiple": true,
-      "required": false,
+      "multiple": false,
+      "required": true,
       "types": [
         {
-          "type": "annotation",
+          "type": "array",
           "named": true
         },
         {
-          "type": "call",
+          "type": "binary_expression",
           "named": true
         },
         {
-          "type": "comment",
+          "type": "block_expression",
           "named": true
         },
         {
-          "type": "embed",
+          "type": "boolean",
           "named": true
         },
         {
-          "type": "emphasis",
+          "type": "comptime_expression",
           "named": true
         },
         {
-          "type": "escape",
+          "type": "content_block",
           "named": true
         },
         {
-          "type": "explicit_break",
+          "type": "dict",
           "named": true
         },
         {
-          "type": "import_declaration",
+          "type": "for_expression",
           "named": true
         },
         {
-          "type": "link",
+          "type": "group",
           "named": true
         },
         {
-          "type": "markup_for_expression",
+          "type": "if_expression",
           "named": true
         },
         {
-          "type": "math",
+          "type": "invoke_expression",
           "named": true
         },
         {
-          "type": "raw_inline",
+          "type": "match_expression",
           "named": true
         },
         {
-          "type": "reference",
+          "type": "member_expression",
           "named": true
         },
         {
-          "type": "strike",
+          "type": "negative_number",
           "named": true
         },
         {
-          "type": "strong",
+          "type": "number",
           "named": true
         },
         {
-          "type": "text",
+          "type": "path",
           "named": true
         },
         {
-          "type": "wikilink",
+          "type": "path_literal",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "unit",
           "named": true
         }
       ]
@@ -1190,6 +1025,82 @@
     }
   },
   {
+    "type": "function_declaration",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "block_expression",
+            "named": true
+          }
+        ]
+      },
+      "comptime": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "comptime_parameters",
+            "named": true
+          }
+        ]
+      },
+      "constraint": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "where_clause",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "path",
+            "named": true
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "parameters",
+            "named": true
+          }
+        ]
+      },
+      "return_type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "type",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "fn_keyword",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "group",
     "named": true,
     "fields": {},
@@ -1275,32 +1186,6 @@
         },
         {
           "type": "unit",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "heading",
-    "named": true,
-    "fields": {
-      "title": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "title",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "heading_marker",
           "named": true
         }
       ]
@@ -1420,42 +1305,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "type": "import_declaration",
-    "named": true,
-    "fields": {
-      "alias": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "source": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "string",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "import_member",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -1597,212 +1446,6 @@
         ]
       },
       "value": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "array",
-            "named": true
-          },
-          {
-            "type": "binary_expression",
-            "named": true
-          },
-          {
-            "type": "block_expression",
-            "named": true
-          },
-          {
-            "type": "boolean",
-            "named": true
-          },
-          {
-            "type": "comptime_expression",
-            "named": true
-          },
-          {
-            "type": "content_block",
-            "named": true
-          },
-          {
-            "type": "dict",
-            "named": true
-          },
-          {
-            "type": "for_expression",
-            "named": true
-          },
-          {
-            "type": "group",
-            "named": true
-          },
-          {
-            "type": "if_expression",
-            "named": true
-          },
-          {
-            "type": "invoke_expression",
-            "named": true
-          },
-          {
-            "type": "match_expression",
-            "named": true
-          },
-          {
-            "type": "member_expression",
-            "named": true
-          },
-          {
-            "type": "negative_number",
-            "named": true
-          },
-          {
-            "type": "number",
-            "named": true
-          },
-          {
-            "type": "path",
-            "named": true
-          },
-          {
-            "type": "path_literal",
-            "named": true
-          },
-          {
-            "type": "string",
-            "named": true
-          },
-          {
-            "type": "unary_expression",
-            "named": true
-          },
-          {
-            "type": "unit",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "link",
-    "named": true,
-    "fields": {
-      "destination": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "link_destination",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "call",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "embed",
-          "named": true
-        },
-        {
-          "type": "emphasis",
-          "named": true
-        },
-        {
-          "type": "escape",
-          "named": true
-        },
-        {
-          "type": "explicit_break",
-          "named": true
-        },
-        {
-          "type": "import_declaration",
-          "named": true
-        },
-        {
-          "type": "link",
-          "named": true
-        },
-        {
-          "type": "markup_for_expression",
-          "named": true
-        },
-        {
-          "type": "math",
-          "named": true
-        },
-        {
-          "type": "raw_inline",
-          "named": true
-        },
-        {
-          "type": "reference",
-          "named": true
-        },
-        {
-          "type": "strike",
-          "named": true
-        },
-        {
-          "type": "strong",
-          "named": true
-        },
-        {
-          "type": "text",
-          "named": true
-        },
-        {
-          "type": "wikilink",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "markup_for_expression",
-    "named": true,
-    "fields": {
-      "binding": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "body": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "block_expression",
-            "named": true
-          },
-          {
-            "type": "content_block",
-            "named": true
-          }
-        ]
-      },
-      "subject": {
         "multiple": false,
         "required": true,
         "types": [
@@ -2249,6 +1892,25 @@
     }
   },
   {
+    "type": "module",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "code_import",
+          "named": true
+        },
+        {
+          "type": "function_declaration",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "named_argument",
     "named": true,
     "fields": {
@@ -2370,6 +2032,47 @@
     }
   },
   {
+    "type": "parameter",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "parameters",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "parameter",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "path",
     "named": true,
     "fields": {},
@@ -2385,35 +2088,28 @@
     }
   },
   {
-    "type": "raw_block",
+    "type": "source_file",
     "named": true,
+    "root": true,
     "fields": {},
     "children": {
-      "multiple": true,
-      "required": true,
+      "multiple": false,
+      "required": false,
       "types": [
         {
-          "type": "raw_content",
-          "named": true
-        },
-        {
-          "type": "raw_fence_end",
-          "named": true
-        },
-        {
-          "type": "raw_fence_start",
+          "type": "module",
           "named": true
         }
       ]
     }
   },
   {
-    "type": "reference",
+    "type": "type",
     "named": true,
     "fields": {
       "name": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "path",
@@ -2421,385 +2117,17 @@
           }
         ]
       }
-    }
-  },
-  {
-    "type": "source_file",
-    "named": true,
-    "root": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "call",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "divider",
-          "named": true
-        },
-        {
-          "type": "embed",
-          "named": true
-        },
-        {
-          "type": "emphasis",
-          "named": true
-        },
-        {
-          "type": "escape",
-          "named": true
-        },
-        {
-          "type": "explicit_break",
-          "named": true
-        },
-        {
-          "type": "heading",
-          "named": true
-        },
-        {
-          "type": "import_declaration",
-          "named": true
-        },
-        {
-          "type": "link",
-          "named": true
-        },
-        {
-          "type": "list_marker",
-          "named": true
-        },
-        {
-          "type": "markup_for_expression",
-          "named": true
-        },
-        {
-          "type": "math",
-          "named": true
-        },
-        {
-          "type": "raw_block",
-          "named": true
-        },
-        {
-          "type": "raw_inline",
-          "named": true
-        },
-        {
-          "type": "reference",
-          "named": true
-        },
-        {
-          "type": "strike",
-          "named": true
-        },
-        {
-          "type": "strong",
-          "named": true
-        },
-        {
-          "type": "table",
-          "named": true
-        },
-        {
-          "type": "text",
-          "named": true
-        },
-        {
-          "type": "wikilink",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "strike",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "call",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "embed",
-          "named": true
-        },
-        {
-          "type": "emphasis",
-          "named": true
-        },
-        {
-          "type": "escape",
-          "named": true
-        },
-        {
-          "type": "explicit_break",
-          "named": true
-        },
-        {
-          "type": "import_declaration",
-          "named": true
-        },
-        {
-          "type": "link",
-          "named": true
-        },
-        {
-          "type": "markup_for_expression",
-          "named": true
-        },
-        {
-          "type": "math",
-          "named": true
-        },
-        {
-          "type": "raw_inline",
-          "named": true
-        },
-        {
-          "type": "reference",
-          "named": true
-        },
-        {
-          "type": "strike",
-          "named": true
-        },
-        {
-          "type": "strong",
-          "named": true
-        },
-        {
-          "type": "text",
-          "named": true
-        },
-        {
-          "type": "wikilink",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "strong",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "call",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "embed",
-          "named": true
-        },
-        {
-          "type": "emphasis",
-          "named": true
-        },
-        {
-          "type": "escape",
-          "named": true
-        },
-        {
-          "type": "explicit_break",
-          "named": true
-        },
-        {
-          "type": "import_declaration",
-          "named": true
-        },
-        {
-          "type": "link",
-          "named": true
-        },
-        {
-          "type": "markup_for_expression",
-          "named": true
-        },
-        {
-          "type": "math",
-          "named": true
-        },
-        {
-          "type": "raw_inline",
-          "named": true
-        },
-        {
-          "type": "reference",
-          "named": true
-        },
-        {
-          "type": "strike",
-          "named": true
-        },
-        {
-          "type": "strong",
-          "named": true
-        },
-        {
-          "type": "text",
-          "named": true
-        },
-        {
-          "type": "wikilink",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "table",
-    "named": true,
-    "fields": {
-      "header": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "table_header",
-            "named": true
-          }
-        ]
-      }
     },
     "children": {
       "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "table_delimiter",
-          "named": true
-        },
-        {
-          "type": "table_row",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "table_header",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
       "required": false,
       "types": [
         {
-          "type": "table_row",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "title",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "annotation",
+          "type": "fn_keyword",
           "named": true
         },
         {
-          "type": "call",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "embed",
-          "named": true
-        },
-        {
-          "type": "emphasis",
-          "named": true
-        },
-        {
-          "type": "escape",
-          "named": true
-        },
-        {
-          "type": "explicit_break",
-          "named": true
-        },
-        {
-          "type": "import_declaration",
-          "named": true
-        },
-        {
-          "type": "link",
-          "named": true
-        },
-        {
-          "type": "markup_for_expression",
-          "named": true
-        },
-        {
-          "type": "math",
-          "named": true
-        },
-        {
-          "type": "raw_inline",
-          "named": true
-        },
-        {
-          "type": "reference",
-          "named": true
-        },
-        {
-          "type": "strike",
-          "named": true
-        },
-        {
-          "type": "strong",
-          "named": true
-        },
-        {
-          "type": "text",
-          "named": true
-        },
-        {
-          "type": "wikilink",
+          "type": "type",
           "named": true
         }
       ]
@@ -2897,109 +2225,99 @@
     "fields": {}
   },
   {
-    "type": "wikilink",
+    "type": "where_clause",
     "named": true,
     "fields": {
-      "target": {
+      "condition": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
-            "type": "link_target",
+            "type": "array",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "block_expression",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "comptime_expression",
+            "named": true
+          },
+          {
+            "type": "content_block",
+            "named": true
+          },
+          {
+            "type": "dict",
+            "named": true
+          },
+          {
+            "type": "for_expression",
+            "named": true
+          },
+          {
+            "type": "group",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "invoke_expression",
+            "named": true
+          },
+          {
+            "type": "match_expression",
+            "named": true
+          },
+          {
+            "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "negative_number",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "path",
+            "named": true
+          },
+          {
+            "type": "path_literal",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "unit",
             "named": true
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "call",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "embed",
-          "named": true
-        },
-        {
-          "type": "emphasis",
-          "named": true
-        },
-        {
-          "type": "escape",
-          "named": true
-        },
-        {
-          "type": "explicit_break",
-          "named": true
-        },
-        {
-          "type": "import_declaration",
-          "named": true
-        },
-        {
-          "type": "link",
-          "named": true
-        },
-        {
-          "type": "markup_for_expression",
-          "named": true
-        },
-        {
-          "type": "math",
-          "named": true
-        },
-        {
-          "type": "raw_inline",
-          "named": true
-        },
-        {
-          "type": "reference",
-          "named": true
-        },
-        {
-          "type": "strike",
-          "named": true
-        },
-        {
-          "type": "strong",
-          "named": true
-        },
-        {
-          "type": "text",
-          "named": true
-        },
-        {
-          "type": "wikilink",
-          "named": true
-        }
-      ]
     }
   },
   {
     "type": "!",
-    "named": false
-  },
-  {
-    "type": "#",
-    "named": false
-  },
-  {
-    "type": "#for",
-    "named": false
-  },
-  {
-    "type": "#import",
     "named": false
   },
   {
@@ -3020,6 +2338,10 @@
   },
   {
     "type": "-",
+    "named": false
+  },
+  {
+    "type": "->",
     "named": false
   },
   {
@@ -3051,31 +2373,11 @@
     "named": false
   },
   {
-    "type": "@",
-    "named": false
-  },
-  {
-    "type": "@!",
-    "named": false
-  },
-  {
     "type": "[",
     "named": false
   },
   {
-    "type": "[[",
-    "named": false
-  },
-  {
     "type": "]",
-    "named": false
-  },
-  {
-    "type": "]]",
-    "named": false
-  },
-  {
-    "type": "_",
     "named": false
   },
   {
@@ -3096,19 +2398,11 @@
     "named": false
   },
   {
-    "type": "divider",
-    "named": true
-  },
-  {
     "type": "else",
     "named": false
   },
   {
-    "type": "escape",
-    "named": true
-  },
-  {
-    "type": "explicit_break",
+    "type": "fn_keyword",
     "named": true
   },
   {
@@ -3116,15 +2410,15 @@
     "named": false
   },
   {
-    "type": "heading_marker",
-    "named": true
-  },
-  {
     "type": "identifier",
     "named": true
   },
   {
     "type": "if",
+    "named": false
+  },
+  {
+    "type": "import",
     "named": false
   },
   {
@@ -3136,24 +2430,16 @@
     "named": false
   },
   {
-    "type": "link_destination",
+    "type": "markdown_block_content",
     "named": true
   },
   {
-    "type": "link_target",
-    "named": true
-  },
-  {
-    "type": "list_marker",
+    "type": "markdown_inline_content",
     "named": true
   },
   {
     "type": "match",
     "named": false
-  },
-  {
-    "type": "math",
-    "named": true
   },
   {
     "type": "number",
@@ -3168,51 +2454,19 @@
     "named": true
   },
   {
-    "type": "raw_content",
-    "named": true
-  },
-  {
-    "type": "raw_fence_end",
-    "named": true
-  },
-  {
-    "type": "raw_fence_start",
-    "named": true
-  },
-  {
-    "type": "raw_inline",
-    "named": true
-  },
-  {
     "type": "string",
     "named": true
   },
   {
-    "type": "table_delimiter",
-    "named": true
-  },
-  {
-    "type": "table_row",
-    "named": true
-  },
-  {
-    "type": "text",
-    "named": true
+    "type": "where",
+    "named": false
   },
   {
     "type": "{",
     "named": false
   },
   {
-    "type": "|",
-    "named": false
-  },
-  {
     "type": "}",
-    "named": false
-  },
-  {
-    "type": "~",
     "named": false
   }
 ]

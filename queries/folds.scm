@@ -1,6 +1,9 @@
-(content_block) @fold
-(raw_block) @fold
-(table) @fold
-(arguments) @fold
+(function_declaration) @fold
+(parameters) @fold
 (array) @fold
 (dict) @fold
+(comptime_parameters) @fold
+(block_expression) @fold
+(match_expression) @fold
+(content_block) @fold
+(for_expression) @fold

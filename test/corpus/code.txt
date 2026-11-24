@@ -1,0 +1,189 @@
+===
+Imports, methods, generics, expressions and Markdown content literals
+===
+
+import "./math.not";
+import "./math.not" as m;
+import "./math.not": inc, add as sum;
+import "./math.not": *;
+
+fn badge(label: String, count: Int) -> Inline;
+
+fn Block.banner(self) -> Block {
+  callout("banner", self)
+}
+
+fn decorate<C: Type>(content: C) -> C
+where C == Inline || C == Block
+{
+  match C {
+    Inline => strong[#content],
+    Block => callout("tip")[
+      ## Heading
+
+      #content
+    ],
+    _ => compile_error("unreachable"),
+  }
+}
+
+fn loop_demo(xs: List<Int>) -> List<Int> {
+  let seed = 1_000;
+  for x in xs {
+    seed + x
+  }
+}
+
+---
+
+(source_file
+  (module
+    (code_import
+      source: (string))
+    (code_import
+      source: (string)
+      alias: (identifier))
+    (code_import
+      source: (string)
+      (import_member
+        name: (identifier))
+      (import_member
+        name: (identifier)
+        alias: (identifier)))
+    (code_import
+      source: (string))
+    (function_declaration
+      (fn_keyword)
+      name: (path
+        (identifier))
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (type
+            name: (path
+              (identifier))))
+        (parameter
+          name: (identifier)
+          type: (type
+            name: (path
+              (identifier)))))
+      return_type: (type
+        name: (path
+          (identifier))))
+    (function_declaration
+      (fn_keyword)
+      name: (path
+        (identifier)
+        (identifier))
+      parameters: (parameters
+        (parameter
+          name: (identifier)))
+      return_type: (type
+        name: (path
+          (identifier)))
+      body: (block_expression
+        (invoke_expression
+          function: (path
+            (identifier))
+          arguments: (arguments
+            (string)
+            (path
+              (identifier))))))
+    (function_declaration
+      (fn_keyword)
+      name: (path
+        (identifier))
+      comptime: (comptime_parameters
+        (parameter
+          name: (identifier)
+          type: (type
+            name: (path
+              (identifier)))))
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (type
+            name: (path
+              (identifier)))))
+      return_type: (type
+        name: (path
+          (identifier)))
+      constraint: (where_clause
+        condition: (binary_expression
+          left: (binary_expression
+            left: (path
+              (identifier))
+            operator: (operator)
+            right: (path
+              (identifier)))
+          operator: (operator)
+          right: (binary_expression
+            left: (path
+              (identifier))
+            operator: (operator)
+            right: (path
+              (identifier)))))
+      body: (block_expression
+        (match_expression
+          subject: (path
+            (identifier))
+          (match_arm
+            pattern: (path
+              (identifier))
+            value: (invoke_expression
+              function: (path
+                (identifier))
+              body: (content_block
+                (markdown_inline_content))))
+          (match_arm
+            pattern: (path
+              (identifier))
+            value: (invoke_expression
+              function: (path
+                (identifier))
+              arguments: (arguments
+                (string))
+              body: (content_block
+                (markdown_block_content))))
+          (match_arm
+            pattern: (path
+              (identifier))
+            value: (invoke_expression
+              function: (path
+                (identifier))
+              arguments: (arguments
+                (string)))))))
+    (function_declaration
+      (fn_keyword)
+      name: (path
+        (identifier))
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (type
+            name: (path
+              (identifier))
+            (type
+              name: (path
+                (identifier))))))
+      return_type: (type
+        name: (path
+          (identifier))
+        (type
+          name: (path
+            (identifier))))
+      body: (block_expression
+        (let_binding
+          name: (identifier)
+          value: (number))
+        (for_expression
+          binding: (identifier)
+          subject: (path
+            (identifier))
+          body: (block_expression
+            (binary_expression
+              left: (path
+                (identifier))
+              operator: (operator)
+              right: (path
+                (identifier)))))))))

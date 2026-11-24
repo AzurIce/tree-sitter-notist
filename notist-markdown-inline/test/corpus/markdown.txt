@@ -120,7 +120,7 @@ Opaque code spans and math
 Adjacency and prose fallback
 ================================================================================
 
-#name #name (1) #name() [body] #(::) @word
+#name #name (1) #name() [body] #(1 + 2) @word
 --------------------------------------------------------------------------------
 
 (inline
@@ -135,7 +135,13 @@ Adjacency and prose fallback
       (identifier))
     (arguments))
   (shortcut_link
-    (link_text)))
+    (link_text))
+  (interpolation
+    (group
+      (binary_expression
+        (number)
+        (operator)
+        (number)))))
 
 ================================================================================
 Multiline header

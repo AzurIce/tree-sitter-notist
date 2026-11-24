@@ -21,6 +21,7 @@ enum Token {
   ANNOTATION_START, MODULE_ANNOTATION_START, IMPORT_START, PATH_DOT, ARGUMENTS_OPEN, COMPTIME_OPEN,
   COMPTIME_CLOSE, OR_OPERATOR, AND_OPERATOR, EQUALITY_OPERATOR, COMPARE_OPERATOR, SUM_OPERATOR, PRODUCT_OPERATOR,
   PATH_LITERAL, FOR_START,
+  MD_BLOCK_CONTENT_TOK, MD_INLINE_CONTENT_TOK,
   TOKEN_COUNT,
 };
 
@@ -63,12 +64,100 @@ NOTIST_SCANNER_STORAGE void tree_sitter_notist_external_scanner_deserialize(void
 static void advance_notist(TSLexer *l) { l->advance(l, false); }
 static bool newline(int32_t c) { return c == '\r' || c == '\n'; }
 static bool space(int32_t c) { return c == ' ' || c == '\t' || newline(c); }
-static bool ident_start(int32_t c) { return c == '_' || IN_RANGES(c, alphabetic_ranges); }
-static bool ident_continue(int32_t c) { return ident_start(c) || c == '-' || IN_RANGES(c, number_ranges); }
 static void eat_newline(TSLexer *l) {
   int32_t c = l->lookahead; advance_notist(l);
   if (c == '\r' && l->lookahead == '\n') advance_notist(l);
 }
+
+#ifndef NOTIST_MARKDOWN_HOST
+#define NOTIST_CODE
+#endif
+
+// Match Rust char::is_whitespace for Markdown content flank classification.
+static bool notist_md_space(int32_t c) {
+  return (c >= 0x09 && c <= 0x0d) || c == 0x20 || c == 0x85 ||
+    c == 0xa0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200a) ||
+    c == 0x2028 || c == 0x2029 || c == 0x202f || c == 0x205f || c == 0x3000;
+}
+
+// After the opening bracket, consume a Markdown body to its outer closing
+// bracket. Code spans, fenced code and math shield brackets.
+static bool notist_md_body(TSLexer *l, bool mark_payload, bool *block) {
+  unsigned depth = 0;
+  bool first_space = notist_md_space(l->lookahead), previous_space = first_space;
+  bool line_prefix = l->get_column(l) == 0;
+  while (!l->eof(l)) {
+    int32_t c = l->lookahead;
+    if (c == ']' && !depth) {
+      if (mark_payload) l->mark_end(l);
+      *block = first_space && previous_space;
+      return true;
+    }
+    if (c == '\\') {
+      advance_notist(l);
+      if (!l->eof(l)) advance_notist(l);
+      previous_space = false; line_prefix = false;
+      continue;
+    }
+    if (c == '`' || (c == '~' && line_prefix)) {
+      unsigned run = 0;
+      while (l->lookahead == c) { advance_notist(l); run++; }
+      if (run >= 3 && line_prefix) {
+        while (!l->eof(l) && !newline(l->lookahead)) advance_notist(l);
+        if (!l->eof(l)) eat_newline(l);
+        bool closed = false;
+        while (!l->eof(l)) {
+          while (l->lookahead == ' ' || l->lookahead == '\t') advance_notist(l);
+          unsigned count = 0;
+          while (l->lookahead == c) { advance_notist(l); count++; }
+          if (count >= run) {
+            while (l->lookahead == ' ' || l->lookahead == '\t') advance_notist(l);
+            if (l->eof(l) || newline(l->lookahead)) { closed = true; break; }
+          }
+          while (!l->eof(l) && !newline(l->lookahead)) advance_notist(l);
+          if (!l->eof(l)) eat_newline(l);
+        }
+        if (!closed) break;
+      } else if (c == '`') {
+        bool closed = false;
+        while (!l->eof(l)) {
+          unsigned count = 0;
+          while (l->lookahead == '`') { advance_notist(l); count++; }
+          if (count == run) { closed = true; break; }
+          if (!count) advance_notist(l);
+        }
+        if (!closed) break;
+      }
+      previous_space = false; line_prefix = false;
+      continue;
+    }
+    if (c == '$') {
+      advance_notist(l);
+      if (!notist_md_space(l->lookahead)) {
+        bool last_space = false;
+        while (!l->eof(l)) {
+          int32_t next = l->lookahead; advance_notist(l);
+          if (next == '\\' && !l->eof(l)) { advance_notist(l); last_space = false; }
+          else if (next == '$' && !last_space) break;
+          else last_space = notist_md_space(next);
+        }
+      }
+      previous_space = false; line_prefix = false;
+      continue;
+    }
+    if (c == '[') depth++;
+    else if (c == ']') depth--;
+    previous_space = notist_md_space(c);
+    if (newline(c)) { eat_newline(l); line_prefix = true; }
+    else { advance_notist(l); line_prefix &= space(c); }
+  }
+  if (mark_payload) l->mark_end(l);
+  *block = first_space && previous_space;
+  return false;
+}
+
+static bool ident_start(int32_t c) { return c == '_' || IN_RANGES(c, alphabetic_ranges); }
+static bool ident_continue(int32_t c) { return ident_start(c) || c == '-' || IN_RANGES(c, number_ranges); }
 static bool emit(Scanner *s, TSLexer *l, enum Token token, bool last_space) {
   s->previous_space = last_space;
   if (token != TEXT) s->previous_colon = false;
@@ -398,7 +487,7 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
   // All symbols are valid during error recovery. Do not emit a zero-width
   // table start or let an old fence state consume a repaired declaration.
   bool recovery[TOKEN_COUNT] = {false};
-  if (valid[FN_KEYWORD] && valid[TEXT]) {
+  if (valid[FN_KEYWORD] && valid[MD_BLOCK_CONTENT_TOK]) {
 #ifdef NOTIST_CODE
     recovery[NEWLINE] = recovery[IDENTIFIER] = recovery[FN_KEYWORD] = true;
     recovery[STRING] = recovery[PATH_LITERAL] = recovery[BOOLEAN] = recovery[COMMENT] = true;
@@ -407,6 +496,11 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
     (void)recovery;
     return false;
 #endif
+  }
+  if ((valid[MD_BLOCK_CONTENT_TOK] || valid[MD_INLINE_CONTENT_TOK]) && l->lookahead != ']' && !l->eof(l)) {
+    bool block = false;
+    notist_md_body(l, true, &block);
+    return emit(s, l, block ? MD_BLOCK_CONTENT_TOK : MD_INLINE_CONTENT_TOK, false);
   }
   if (s->fence && (valid[RAW_CONTENT] || valid[RAW_FENCE_END])) return scan_raw_region(s, l, valid);
   if (l->eof(l)) return false;
@@ -555,6 +649,9 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
   if (c == ']' && valid[LINK_LABEL_CLOSE]) return emit(s, l, LINK_LABEL_CLOSE, false);
   if (c == '|' && valid[WIKI_PIPE]) return emit(s, l, WIKI_PIPE, false);
   if (c == '#') {
+    if (valid[CALL_START] && l->lookahead == '(' && balanced(l, '(', ')', false)) {
+      return emit(s, l, CALL_START, false);
+    }
     bool is_import = false, is_for = false;
     if ((valid[CALL_START] || valid[IMPORT_START] || valid[FOR_START]) && call_path_info(l, &is_import, &is_for)) {
       if (valid[IMPORT_START] && column == 0 && is_import && space(l->lookahead)) return finish(s, l, IMPORT_START, false);

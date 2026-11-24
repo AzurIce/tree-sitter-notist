@@ -1,19 +1,20 @@
 # tree-sitter-notist
 
-Tree-sitter grammars for current Notist: `.not` markup, `.notc` pure-function
-modules, and `.nmd` / `.notmd` Markdown with Notist extensions. The repository follows the framework of the archived
-version, with the grammar rebuilt against `notist-syntax` and Notist's current
-[syntax documentation](https://github.com/AzurIce/Notist/blob/main/docs/code/syntax.not).
+Tree-sitter grammars for Notist: `.not` code modules (with embedded Markdown
+content literals `[...]`), and `.nmd` / `.notmd` / opt-in `.md` Markdown
+documents with Notist extensions (`@!(...)`, `@(...)`, `#import`, `#call`,
+`#(expr)`).
 
 | File | Language | Grammar directory | Rust binding |
 | --- | --- | --- | --- |
 | `.not` | `notist` | `.` | `LANGUAGE` |
-| `.notc` | `notist_code` | `notist-code` | `CODE_LANGUAGE` |
-| `.nmd`, `.notmd` | `notist_markdown` | `notist-markdown` | `MARKDOWN_LANGUAGE` |
+| `.nmd`, `.notmd` (opt-in `.md`) | `notist_markdown` | `notist-markdown` | `MARKDOWN_LANGUAGE` |
 | injected Markdown inline content | `notist_markdown_inline` | `notist-markdown-inline` | `MARKDOWN_INLINE_LANGUAGE` |
 
-The file type selects a fixed entry point. `fn demo()->Content;` is prose in
-`.not`, and a signature in `.notc`. Markup `#fn()` is a content call.
+`.not` parses Notist code modules (`import`, `fn`, `fn Type.method`, generics
+`<C: Type>` + `where` + `match`, `for`, `let`, `if/else`, parenthesized lists)
+and injects `notist_markdown` / `notist_markdown_inline` inside `[...]` content
+literals using the flank rule (`[inline]` vs `[ block ]`).
 
 ## Supported syntax
 

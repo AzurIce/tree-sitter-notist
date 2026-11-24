@@ -21,8 +21,8 @@ try {
     assert.doesNotMatch(result.stdout, /class='function[^']*'>(?:hidden|bad|not-a-call)<\/span>/);
   }
   for (const [file, expected] of [
-    ['current.notc', ["where", "for", "join"]],
-    ['current.nmd', ["#for", "text"]],
+    ['current.not', ['where', 'for', 'banner']],
+    ['current.nmd', ['link', 'label']],
   ]) {
     const result = spawnSync('tree-sitter', ['highlight', '--config-path', config,
       '--html', '--css-classes', `examples/${file}`], { cwd: root, encoding: 'utf8' });
@@ -33,7 +33,7 @@ try {
       assert.match(result.stdout, new RegExp(`class='(?:keyword|function)[^']*'>${text}</span>`), file);
     }
   }
-  console.log('Markdown extension discovery and recursive highlighting passed.');
+  console.log('Notist (.not) and Markdown extension highlighting passed.');
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }

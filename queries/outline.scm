@@ -1,1 +1,1 @@
-(heading title: (title) @name) @item
+(function_declaration name: (path) @name) @item

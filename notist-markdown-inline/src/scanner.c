@@ -21,7 +21,7 @@ enum MarkdownToken {
   MD_PATH_DOT, MD_ARGUMENTS_OPEN, MD_COMPTIME_OPEN,
   MD_COMPTIME_CLOSE, MD_OR_OPERATOR, MD_AND_OPERATOR, MD_EQUALITY_OPERATOR,
   MD_COMPARE_OPERATOR, MD_SUM_OPERATOR, MD_PRODUCT_OPERATOR,
-  MD_PATH_LITERAL, MD_FOR_START,
+  MD_PATH_LITERAL, MD_FOR_START, MD_IMPORT_END,
 };
 typedef struct { void *markdown; void *notist; } CombinedScanner;
 void *tree_sitter_notist_markdown_inline_external_scanner_create(void) {
@@ -62,6 +62,19 @@ bool tree_sitter_notist_markdown_inline_external_scanner_scan(void *p, TSLexer *
     notist_md_body(l, true, &block);
     l->result_symbol = block ? MD_BLOCK_CONTENT : MD_INLINE_CONTENT;
     return true;
+  }
+  if (valid[MD_IMPORT_END]) {
+    if (l->lookahead == ';') {
+      advance_notist(l);
+      l->mark_end(l);
+      l->result_symbol = MD_IMPORT_END;
+      return true;
+    }
+    if (l->eof(l) || newline(l->lookahead)) {
+      l->mark_end(l);
+      l->result_symbol = MD_IMPORT_END;
+      return true;
+    }
   }
   bool symbols[TOKEN_COUNT] = {false};
   const enum Token original[] = {IDENTIFIER, STRING, BOOLEAN, CALL_START,

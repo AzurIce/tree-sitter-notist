@@ -1,13 +1,17 @@
-#import "lib.notc": panel as box, label,;
+#import "./lib.not": panel as box, label
+#import "./common.not": *;
 
-#import "common.notc": *;
+@!(title: "Current Markdown")
 
-#link(p"./guide.not")[**Guide**]
+# Heading
 
-#for x in ("a", "b") [
-## Heading
+Value: #(1 + 2)
 
-#text(text: x)
+#link("./guide.md")[**Guide**]
+
+@(id: "tip")
+#box[
+## Nested Heading
+
+Hello **world** and #label("tag")!
 ]
-
-#for x in make_array() { [#text(text: x)] }

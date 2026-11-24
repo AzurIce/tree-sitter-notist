@@ -12,22 +12,8 @@
       "external-files": [
         "src/unicode.h"
       ],
-      "highlights": "queries/highlights.scm"
-    },
-    {
-      "name": "notist_code",
-      "camelcase": "NotistCode",
-      "scope": "source.notist_code",
-      "path": "notist-code",
-      "file-types": [
-        "notc"
-      ],
-      "injection-regex": "^(notc|notist_code)$",
-      "external-files": [
-        "src/scanner.c",
-        "src/unicode.h"
-      ],
-      "highlights": "notist-code/queries/highlights.scm"
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm"
     },
     {
       "name": "notist_markdown",
@@ -67,7 +53,7 @@
   "metadata": {
     "version": "0.1.0",
     "license": "MIT OR Apache-2.0",
-    "description": "Tree-sitter grammars for Notist native, code and Markdown frontends",
+    "description": "Tree-sitter grammars for Notist (.not) code modules and Markdown documents",
     "authors": [
       {
         "name": "Notist contributors"
