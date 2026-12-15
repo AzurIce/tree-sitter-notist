@@ -17,8 +17,25 @@
 // is changed on a failed probe; the Markdown lexer can take the same source.
 static inline bool notist_md_construct_tail(TSLexer *l, int32_t marker) {
   if (marker == '@') {
-    if (l->lookahead == '!') advance_notist(l);
-    return l->lookahead == '(' && balanced(l, '(', ')', true);
+    for (;;) {
+      if (l->lookahead == '!') advance_notist(l);
+      bool delims = false, ws = false;
+      if (!scan_annotation_tail(l, true, &delims, &ws)) return false;
+      if (!ws && l->lookahead == '@') {
+        advance_notist(l);
+        continue;
+      }
+      while (l->lookahead == ' ' || l->lookahead == '\t') advance_notist(l);
+      if (l->lookahead == '@') {
+        advance_notist(l);
+        continue;
+      }
+      if (l->lookahead == '#') {
+        advance_notist(l);
+        return notist_md_construct_tail(l, '#');
+      }
+      return l->eof(l) || newline(l->lookahead);
+    }
   }
   if (l->lookahead == '(') {
     return balanced(l, '(', ')', true);

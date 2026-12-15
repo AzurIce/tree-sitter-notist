@@ -167,7 +167,7 @@ fn shared_literals_and_markdown_flanks() {
         texts(&unicode_trees, unicode_body, "markdown_block_content"),
         vec!["　内容　"]
     );
-    let source = "@(id: r#\"x\"#, values: (true, -2, (), (:), (1,)))\n#名称.call(a: \"text\", b: (key: false))[ inline ]\n\n#x()[**inline**]\n";
+    let source = "@{ id: r#\"x\"#, values: (true, -2, (), (:), (1,)) }\n#名称.call(a: \"text\", b: (key: false))[ inline ]\n\n#x()[**inline**]\n";
     let trees = injected(source);
     assert_eq!(
         texts(&trees, source, "markdown_block_content"),
@@ -180,6 +180,50 @@ fn shared_literals_and_markdown_flanks() {
     assert_eq!(texts(&trees, source, "call").len(), 2);
     assert_eq!(texts(&trees, source, "boolean"), vec!["true", "false"]);
 }
+#[test]
+fn next_gen_annotations_and_prose_boundaries() {
+    let source = r#"@!{ title: "Spec", cover: p"./banner.png" }
+@!meta.Wide
+@!meta.Agent {
+  human: true,
+  prompt: "owner",
+}
+
+@Wide
+@Tag("rust")
+@meta.Tag("core")
+@{ id: "intro", class: "hero" }
+# Intro
+
+@A@B #para[Hello]
+
+Inline @Wide@Tag("a")@{ class: "hi" }**bold**, plus foo@bar.com and contact @Alice and @Bob (lead).
+"#;
+    let trees = injected(source);
+    let annotations = texts(&trees, source, "annotation");
+    assert_eq!(
+        annotations,
+        vec![
+            "@!{ title: \"Spec\", cover: p\"./banner.png\" }",
+            "@!meta.Wide",
+            "@!meta.Agent {\n  human: true,\n  prompt: \"owner\",\n}",
+            "@Wide",
+            "@Tag(\"rust\")",
+            "@meta.Tag(\"core\")",
+            "@{ id: \"intro\", class: \"hero\" }",
+            "@A",
+            "@B",
+            "@Wide",
+            "@Tag(\"a\")",
+            "@{ class: \"hi\" }",
+        ]
+    );
+    assert_eq!(
+        texts(&trees, source, "path_literal"),
+        vec!["p\"./banner.png\""]
+    );
+}
+
 #[test]
 fn incomplete_markers_remain_markdown() {
     let spaced = injected("#x() [text]");

@@ -47,8 +47,16 @@ Standalone multiline body
 Annotations and literal shielding
 ================================================================================
 
-@!(title: "Demo")
+@!{ title: "Demo" }
+@!meta.Wide
+@!meta.Agent {
+  human: true,
+  prompt: "owner",
+}
 
+@Wide
+@Tag("rust")
+@{ id: "sec-1" }
 #code(text: """
 # fake heading
 #bad()
@@ -58,6 +66,11 @@ Annotations and literal shielding
 
 (document
   (section
+    (notist_block)
+    (notist_block)
+    (notist_block)
+    (notist_block)
+    (notist_block)
     (notist_block)
     (notist_block)))
 

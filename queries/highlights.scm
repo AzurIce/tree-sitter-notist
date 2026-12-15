@@ -1,12 +1,17 @@
 (comment) @comment
 (string) @string
+(path_literal) @string.special.path
 (number) @number
+(tuple_index) @number
 (boolean) @constant.builtin
 (fn_keyword) @keyword
-["import" "as" "let" "if" "else" "match" "where"] @keyword
+["import" "as" "struct" "let" "if" "else" "match" "where"] @keyword
 ["for" "in"] @keyword
 (identifier) @variable
 ((identifier) @variable.builtin (#eq? @variable.builtin "self"))
+(struct_declaration name: (identifier) @type)
+(named_field name: (identifier) @property)
+(struct_literal type: (path) @type)
 (function_declaration name: (path (identifier) @function))
 (function_declaration name: (path (identifier) @type (identifier) @function))
 (parameter name: (identifier) @variable.parameter)

@@ -1,1 +1,1 @@
-[(arguments) (array) (dict) (content_block)] @fold
+[(arguments) (array) (dict) (struct_body) (content_block)] @fold

@@ -1,11 +1,23 @@
 import "./lib.not": panel as box, label;
 import "./common.not": *;
 
-fn Block.banner(self) -> Block {
-  callout("banner", self)
+struct Wide;
+struct Tag(String);
+struct Agent {
+  human: Bool = false,
+  prompt: String = "",
+  cover: Path = p"./cover.png",
 }
 
-fn decorate<C: Type>(content: C) -> C
+fn Agent.is_locked(self) -> Bool {
+  self.human
+}
+
+fn Block.banner(self) -> Block {
+  callout("banner")[ #self ]
+}
+
+fn decorate<C: Type = Inline>[content: C] -> C
 where C == Inline || C == Block
 {
   match C {
@@ -19,17 +31,20 @@ where C == Inline || C == Block
 
 fn count(xs: List<Int>) -> Int {
   let base = 1_000;
-  base + xs.len()
+  let a = Agent { human: true };
+  let t = Tag("rust");
+  let d = Data { tag: t.0, ok: a.is_locked() };
+  base + xs.len() + d.len()
 }
 
 fn items(xs: List<String>) -> Block {
   let rows = for x in xs {
-    para(text(x))
+    para[ #text(x) ]
   };
   blocks(rows)
 }
 
 /* external declarations with nested /* comments */ */
 fn diagram(source: String) -> Block;
-fn badge(label: String, count: Int) -> Inline;
+fn badge(label: String, count: Int = 0) -> Inline;
 fn 中文(值: String) -> Inline;

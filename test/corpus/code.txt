@@ -187,3 +187,152 @@ fn loop_demo(xs: List<Int>) -> List<Int> {
               operator: (operator)
               right: (path
                 (identifier)))))))))
+
+===
+POD structs, struct literals, tuple indexing, default slots, and path literals
+===
+
+struct A;
+struct B(Int);
+struct Measure(String = "wide");
+struct C {
+  x: Int = 1,
+  asset: Path = p"./logo.png",
+}
+
+fn panel(title: String, open: Bool = false)[body: Block = blocks(())] -> Block;
+
+fn demo() -> Bool {
+  let c = C { x: 2 };
+  let d = Data { title: "Spec", data-level: "1" };
+  let n = B(42);
+  let p = p".".join("sub");
+  c.x == 2 && n.0 == 42
+}
+
+---
+
+(source_file
+  (module
+    (struct_declaration
+      name: (identifier))
+    (struct_declaration
+      name: (identifier)
+      fields: (tuple_struct_fields
+        (tuple_field
+          type: (type
+            name: (path
+              (identifier))))))
+    (struct_declaration
+      name: (identifier)
+      fields: (tuple_struct_fields
+        (tuple_field
+          type: (type
+            name: (path
+              (identifier)))
+          default: (string))))
+    (struct_declaration
+      name: (identifier)
+      fields: (named_struct_fields
+        (named_field
+          name: (identifier)
+          type: (type
+            name: (path
+              (identifier)))
+          default: (number))
+        (named_field
+          name: (identifier)
+          type: (type
+            name: (path
+              (identifier)))
+          default: (path_literal))))
+    (function_declaration
+      (fn_keyword)
+      name: (path
+        (identifier))
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (type
+            name: (path
+              (identifier))))
+        (parameter
+          name: (identifier)
+          type: (type
+            name: (path
+              (identifier)))
+          default: (boolean)))
+      default_slot: (default_slot
+        (parameter
+          name: (identifier)
+          type: (type
+            name: (path
+              (identifier)))
+          default: (invoke_expression
+            function: (path
+              (identifier))
+            arguments: (arguments
+              (unit)))))
+      return_type: (type
+        name: (path
+          (identifier))))
+    (function_declaration
+      (fn_keyword)
+      name: (path
+        (identifier))
+      parameters: (parameters)
+      return_type: (type
+        name: (path
+          (identifier)))
+      body: (block_expression
+        (let_binding
+          name: (identifier)
+          value: (struct_literal
+            type: (path
+              (identifier))
+            body: (struct_body
+              (dict_entry
+                key: (identifier)
+                value: (number)))))
+        (let_binding
+          name: (identifier)
+          value: (struct_literal
+            type: (path
+              (identifier))
+            body: (struct_body
+              (dict_entry
+                key: (identifier)
+                value: (string))
+              (dict_entry
+                key: (identifier)
+                value: (string)))))
+        (let_binding
+          name: (identifier)
+          value: (invoke_expression
+            function: (path
+              (identifier))
+            arguments: (arguments
+              (number))))
+        (let_binding
+          name: (identifier)
+          value: (invoke_expression
+            function: (member_expression
+              object: (path_literal)
+              member: (identifier))
+            arguments: (arguments
+              (string))))
+        (binary_expression
+          left: (binary_expression
+            left: (path
+              (identifier)
+              (identifier))
+            operator: (operator)
+            right: (number))
+          operator: (operator)
+          right: (binary_expression
+            left: (member_expression
+              object: (path
+                (identifier))
+              member: (tuple_index))
+            operator: (operator)
+            right: (number)))))))

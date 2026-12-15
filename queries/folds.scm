@@ -1,3 +1,7 @@
+(struct_declaration) @fold
+(named_struct_fields) @fold
+(tuple_struct_fields) @fold
+(struct_body) @fold
 (function_declaration) @fold
 (parameters) @fold
 (array) @fold

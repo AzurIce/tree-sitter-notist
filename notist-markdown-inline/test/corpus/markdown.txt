@@ -29,12 +29,12 @@ Calls in emphasis and links
 Shared literals
 ================================================================================
 
-@!(id: "demo") #namespace.call(a: -2, b: (true, (), (:),), c: r#"raw"#)
+@!{ id: "demo" } #namespace.call(a: -2, b: (true, (), (:),), c: r#"raw"#)
 --------------------------------------------------------------------------------
 
 (inline
   (annotation
-    (dict
+    (struct_body
       (dict_entry
         (identifier)
         (string))))
@@ -56,6 +56,42 @@ Shared literals
       (named_argument
         (identifier)
         (string)))))
+
+================================================================================
+Next-gen annotations and prose boundaries
+================================================================================
+
+@Wide@Tag("a")@Agent { human: true }@{ class: "hi" }**bold** foo@bar.com contact @Alice and @Bob (lead)
+--------------------------------------------------------------------------------
+
+(inline
+  (annotation
+    (path
+      (identifier)))
+  (annotation
+    (annotation_call
+      (path
+        (identifier))
+      (arguments
+        (string))))
+  (annotation
+    (struct_literal
+      (path
+        (identifier))
+      (struct_body
+        (dict_entry
+          (identifier)
+          (boolean)))))
+  (annotation
+    (struct_body
+      (dict_entry
+        (identifier)
+        (string))))
+  (strong_emphasis
+    (emphasis_delimiter)
+    (emphasis_delimiter)
+    (emphasis_delimiter)
+    (emphasis_delimiter)))
 
 ================================================================================
 Body flanks and explicit node

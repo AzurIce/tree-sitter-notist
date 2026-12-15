@@ -1,1 +1,1 @@
-[(arguments) (array) (dict) (content_block)] @indent
+[(arguments) (array) (dict) (struct_body) (content_block)] @indent

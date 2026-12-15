@@ -14,7 +14,11 @@ module.exports = {
   _prefix: $ => choice($._postfix, $.unary_expression),
   unary_expression: $ => seq(field('operator', choice('!', '-')), repeat($._trivia), field('operand', $._prefix)),
   _postfix: $ => choice($._value, $.content_block, $.block_expression, $.invoke_expression, $.member_expression),
-  member_expression: $ => seq(field('object', $._postfix), alias($._path_dot, '.'), field('member', $.identifier)),
+  member_expression: $ => choice(
+    seq(field('object', $._postfix), alias($._path_dot, '.'), field('member', $.identifier)),
+    seq(field('object', $._postfix), '.', field('member', $.tuple_index)),
+  ),
+  tuple_index: _ => /[0-9]+/,
   invoke_expression: $ => seq(field('function', $._postfix), choice(
     seq(field('comptime', $.comptime_arguments), optional(seq(repeat($._trivia), field('arguments', $.arguments))),
       optional(seq(repeat($._trivia), field('body', $.content_block)))),

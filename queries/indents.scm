@@ -1,3 +1,6 @@
+(named_struct_fields "{" @indent "}" @end)
+(tuple_struct_fields "(" @indent ")" @end)
+(struct_body "{" @indent "}" @end)
 (parameters "(" @indent ")" @end)
 (array "(" @indent ")" @end)
 (dict "(" @indent ")" @end)

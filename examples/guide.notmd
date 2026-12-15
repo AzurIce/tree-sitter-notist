@@ -1,6 +1,6 @@
 # Markdown 调用
 
-@(id: "intro")
+@{ id: "intro" }
 #panel()[
 ## Nested heading
 

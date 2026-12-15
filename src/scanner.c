@@ -18,7 +18,7 @@ enum Token {
   LINK_OPEN, EMBED_START, LINK_LABEL_CLOSE, LINK_DESTINATION,
   RAW_INLINE, RAW_FENCE_START, RAW_CONTENT, RAW_FENCE_END, MATH,
   COMMENT, TABLE_START, TABLE_ROW, TABLE_DELIMITER,
-  ANNOTATION_START, MODULE_ANNOTATION_START, IMPORT_START, PATH_DOT, ARGUMENTS_OPEN, COMPTIME_OPEN,
+  ANNOTATION_START, MODULE_ANNOTATION_START, CHAINED_ANNOTATION_START, IMPORT_START, PATH_DOT, ARGUMENTS_OPEN, COMPTIME_OPEN,
   COMPTIME_CLOSE, OR_OPERATOR, AND_OPERATOR, EQUALITY_OPERATOR, COMPARE_OPERATOR, SUM_OPERATOR, PRODUCT_OPERATOR,
   PATH_LITERAL, FOR_START,
   MD_BLOCK_CONTENT_TOK, MD_INLINE_CONTENT_TOK,
@@ -317,6 +317,52 @@ static bool call_path_info(TSLexer *l, bool *is_import, bool *is_for) {
 }
 static bool call_path(TSLexer *l) { return call_path_info(l, NULL, NULL); }
 
+static bool scan_annotation_tail(TSLexer *l, bool multiline, bool *has_delims, bool *had_space) {
+  if (had_space) *had_space = false;
+  if (l->lookahead == '{') {
+    if (has_delims) *has_delims = true;
+    return balanced(l, '{', '}', multiline);
+  }
+  if (!call_path(l)) return false;
+  if (l->lookahead == '(') {
+    if (has_delims) *has_delims = true;
+    return balanced(l, '(', ')', multiline);
+  }
+  while (l->lookahead == ' ' || l->lookahead == '\t') {
+    advance_notist(l);
+    if (had_space) *had_space = true;
+  }
+  if (l->lookahead == '{') {
+    if (has_delims) *has_delims = true;
+    return balanced(l, '{', '}', multiline);
+  }
+  if (has_delims) *has_delims = false;
+  return true;
+}
+
+static bool bare_unit_followed_by_target(TSLexer *l, bool block_line, bool had_space) {
+  if (!had_space) {
+    for (;;) {
+      int32_t next = l->lookahead;
+      if (next == '*' || next == '~' || next == '`' || next == '[' || next == '$' || next == '#') {
+        return true;
+      }
+      if (next == '@') {
+        advance_notist(l);
+        bool delims = false, ws = false;
+        if (!scan_annotation_tail(l, block_line, &delims, &ws)) return false;
+        if (delims) return true;
+        if (ws) {
+          return block_line && (l->eof(l) || newline(l->lookahead) || l->lookahead == '#' || l->lookahead == '@');
+        }
+        continue;
+      }
+      break;
+    }
+  }
+  return block_line && (l->eof(l) || newline(l->lookahead) || l->lookahead == '#' || l->lookahead == '@');
+}
+
 static bool style_mate(TSLexer *l, int32_t marker) {
   if (space(l->lookahead) || l->eof(l) || l->lookahead == marker) return false;
   bool previous_space = false;
@@ -540,7 +586,11 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
     if (gap && !((valid[ARGUMENTS_OPEN] && c == '(') || (valid[BODY_OPEN] && c == '['))) return false;
   }
   if (valid[NEWLINE] && newline(c)) { eat_newline(l); return finish(s, l, NEWLINE, true); }
-  if (valid[PATH_DOT] && c == '.') { advance_notist(l); return finish(s, l, PATH_DOT, false); }
+  if (valid[PATH_DOT] && c == '.') {
+    advance_notist(l);
+    if (l->lookahead >= '0' && l->lookahead <= '9') return false;
+    return finish(s, l, PATH_DOT, false);
+  }
   if (valid[ARGUMENTS_OPEN] && c == '(') { advance_notist(l); return finish(s, l, ARGUMENTS_OPEN, false); }
   if (valid[COMPTIME_OPEN] && c == '<') { advance_notist(l); return finish(s, l, COMPTIME_OPEN, false); }
   if (valid[COMPTIME_CLOSE] && c == '>') { advance_notist(l); return finish(s, l, COMPTIME_CLOSE, false); }
@@ -590,7 +640,7 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
       return finish(s, l, PATH_LITERAL, false);
     }
     if (!valid[TEXT] && count < 15 &&
-        (!strcmp(name, "import") || !strcmp(name, "as") || !strcmp(name, "let") ||
+        (!strcmp(name, "import") || !strcmp(name, "as") || !strcmp(name, "struct") || !strcmp(name, "let") ||
          !strcmp(name, "if") || !strcmp(name, "else") || !strcmp(name, "match") || !strcmp(name, "comptime") ||
          !strcmp(name, "for") || !strcmp(name, "in") || !strcmp(name, "where"))) return false;
     if (count == 1 && name[0] == 'r' && l->lookahead == '#' && valid[STRING]) {
@@ -661,10 +711,29 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
     }
   }
   if (c == '@') {
-    if (valid[ANNOTATION_START] && l->lookahead == '(') return emit(s, l, ANNOTATION_START, false);
     if (valid[MODULE_ANNOTATION_START] && l->lookahead == '!') {
       advance_notist(l); l->mark_end(l);
-      if (l->lookahead == '(') return emit(s, l, MODULE_ANNOTATION_START, false);
+      bool delims = false, ws = false;
+      if (scan_annotation_tail(l, true, &delims, &ws)) {
+        if (delims || l->eof(l) || newline(l->lookahead) || l->lookahead == '@') {
+          return emit(s, l, MODULE_ANNOTATION_START, false);
+        }
+      }
+      return valid[TEXT] && emit(s, l, TEXT, false);
+    }
+    if (valid[CHAINED_ANNOTATION_START] && l->lookahead != '!') {
+      bool delims = false, ws = false;
+      if (scan_annotation_tail(l, false, &delims, &ws)) {
+        return emit(s, l, CHAINED_ANNOTATION_START, false);
+      }
+    }
+    if (valid[ANNOTATION_START] && l->lookahead != '!') {
+      bool delims = false, ws = false;
+      if (scan_annotation_tail(l, column == 0, &delims, &ws)) {
+        if (delims || bare_unit_followed_by_target(l, column == 0, ws)) {
+          return emit(s, l, ANNOTATION_START, false);
+        }
+      }
     }
   }
   if (c == '=' && valid[HEADING_MARKER] && column == 0) {

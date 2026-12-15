@@ -4814,7 +4814,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "annotation"
+          "name": "_annotation_chain"
         },
         {
           "type": "SYMBOL",
@@ -4966,7 +4966,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "annotation"
+          "name": "_annotation_chain"
         },
         {
           "type": "SYMBOL",
@@ -5114,7 +5114,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "annotation"
+          "name": "_annotation_chain"
         },
         {
           "type": "SYMBOL",
@@ -5262,7 +5262,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "annotation"
+          "name": "_annotation_chain"
         },
         {
           "type": "SYMBOL",
@@ -5601,7 +5601,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "annotation"
+          "name": "_annotation_chain"
         },
         {
           "type": "SYMBOL",
@@ -5707,7 +5707,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "annotation"
+          "name": "_annotation_chain"
         },
         {
           "type": "SYMBOL",
@@ -5809,7 +5809,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "annotation"
+          "name": "_annotation_chain"
         },
         {
           "type": "SYMBOL",
@@ -5911,7 +5911,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "annotation"
+          "name": "_annotation_chain"
         },
         {
           "type": "SYMBOL",
@@ -6183,8 +6183,12 @@
       "type": "CHOICE",
       "members": [
         {
+          "type": "SYMBOL",
+          "name": "_whitespace_ge_2"
+        },
+        {
           "type": "PATTERN",
-          "value": "[ \\t]+"
+          "value": " "
         },
         {
           "type": "SYMBOL",
@@ -6843,8 +6847,175 @@
           "type": "FIELD",
           "name": "value",
           "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "struct_body"
+              },
+              {
+                "type": "PREC_DYNAMIC",
+                "value": 2,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "struct_literal"
+                }
+              },
+              {
+                "type": "PREC_DYNAMIC",
+                "value": 2,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "annotation_call"
+                }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "path"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "annotation_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
             "type": "SYMBOL",
-            "name": "dict"
+            "name": "path"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "SYMBOL",
+            "name": "arguments"
+          }
+        }
+      ]
+    },
+    "struct_body": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_trivia"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "dict_entry"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_trivia"
+                        }
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ","
+                      },
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_trivia"
+                        }
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "dict_entry"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_trivia"
+                  }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_trivia"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "struct_literal": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "path"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_trivia"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "struct_body"
           }
         }
       ]
@@ -6875,6 +7046,10 @@
         {
           "type": "SYMBOL",
           "name": "path"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "struct_literal"
         },
         {
           "type": "SYMBOL",
@@ -7808,34 +7983,68 @@
       ]
     },
     "member_expression": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "FIELD",
-          "name": "object",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_postfix"
-          }
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "object",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_postfix"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_path_dot"
+              },
+              "named": false,
+              "value": "."
+            },
+            {
+              "type": "FIELD",
+              "name": "member",
+              "content": {
+                "type": "SYMBOL",
+                "name": "identifier"
+              }
+            }
+          ]
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_path_dot"
-          },
-          "named": false,
-          "value": "."
-        },
-        {
-          "type": "FIELD",
-          "name": "member",
-          "content": {
-            "type": "SYMBOL",
-            "name": "identifier"
-          }
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "object",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_postfix"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "."
+            },
+            {
+              "type": "FIELD",
+              "name": "member",
+              "content": {
+                "type": "SYMBOL",
+                "name": "tuple_index"
+              }
+            }
+          ]
         }
       ]
+    },
+    "tuple_index": {
+      "type": "PATTERN",
+      "value": "[0-9]+"
     },
     "invoke_expression": {
       "type": "SEQ",
@@ -8494,6 +8703,78 @@
           }
         }
       ]
+    },
+    "_annotation_chain": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "annotation"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_chained_annotation"
+              },
+              "named": true,
+              "value": "annotation"
+            }
+          }
+        ]
+      }
+    },
+    "_chained_annotation": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_chained_annotation_start"
+          },
+          "named": false,
+          "value": "@"
+        },
+        {
+          "type": "FIELD",
+          "name": "value",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "struct_body"
+              },
+              {
+                "type": "PREC_DYNAMIC",
+                "value": 2,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "struct_literal"
+                }
+              },
+              {
+                "type": "PREC_DYNAMIC",
+                "value": 2,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "annotation_call"
+                }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "path"
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "extras": [
@@ -8754,6 +9035,14 @@
       "arguments"
     ],
     [
+      "annotation",
+      "struct_literal"
+    ],
+    [
+      "_chained_annotation",
+      "struct_literal"
+    ],
+    [
       "invoke_expression"
     ],
     [
@@ -8768,6 +9057,13 @@
     ],
     [
       "_import_selection"
+    ],
+    [
+      "_value",
+      "struct_literal"
+    ],
+    [
+      "struct_body"
     ]
   ],
   "precedences": [
@@ -8908,6 +9204,10 @@
     {
       "type": "SYMBOL",
       "name": "_module_annotation_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_chained_annotation_start"
     },
     {
       "type": "SYMBOL",

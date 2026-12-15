@@ -17,7 +17,7 @@
 enum MarkdownToken {
   MD_IDENTIFIER = 15, MD_STRING, MD_BOOLEAN, MD_CALL_START,
   MD_BODY_OPEN, MD_BODY_CLOSE, MD_COMMENT, MD_ANNOTATION_START,
-  MD_MODULE_ANNOTATION_START, MD_BLOCK_CONTENT, MD_INLINE_CONTENT, MD_MATH, MD_IMPORT_START,
+  MD_MODULE_ANNOTATION_START, MD_CHAINED_ANNOTATION_START, MD_BLOCK_CONTENT, MD_INLINE_CONTENT, MD_MATH, MD_IMPORT_START,
   MD_PATH_DOT, MD_ARGUMENTS_OPEN, MD_COMPTIME_OPEN,
   MD_COMPTIME_CLOSE, MD_OR_OPERATOR, MD_AND_OPERATOR, MD_EQUALITY_OPERATOR,
   MD_COMPARE_OPERATOR, MD_SUM_OPERATOR, MD_PRODUCT_OPERATOR,
@@ -78,7 +78,7 @@ bool tree_sitter_notist_markdown_inline_external_scanner_scan(void *p, TSLexer *
   }
   bool symbols[TOKEN_COUNT] = {false};
   const enum Token original[] = {IDENTIFIER, STRING, BOOLEAN, CALL_START,
-    BODY_OPEN, BODY_CLOSE, COMMENT, ANNOTATION_START, MODULE_ANNOTATION_START};
+    BODY_OPEN, BODY_CLOSE, COMMENT, ANNOTATION_START, MODULE_ANNOTATION_START, CHAINED_ANNOTATION_START};
   for (unsigned i = 0; i < sizeof(original) / sizeof(original[0]); i++) symbols[original[i]] = valid[MD_IDENTIFIER + i];
   symbols[MATH] = valid[MD_MATH];
   symbols[IMPORT_START] = valid[MD_IMPORT_START];
@@ -97,7 +97,7 @@ bool tree_sitter_notist_markdown_inline_external_scanner_scan(void *p, TSLexer *
      (valid[MD_ARGUMENTS_OPEN] && l->lookahead == '(') ||
      (valid[MD_COMPTIME_OPEN] && l->lookahead == '<') ||
     ((valid[MD_CALL_START] || valid[MD_FOR_START]) && l->lookahead == '#') ||
-    ((valid[MD_ANNOTATION_START] || valid[MD_MODULE_ANNOTATION_START]) && l->lookahead == '@') ||
+    ((valid[MD_ANNOTATION_START] || valid[MD_MODULE_ANNOTATION_START] || valid[MD_CHAINED_ANNOTATION_START]) && l->lookahead == '@') ||
     (valid[MD_BODY_OPEN] && l->lookahead == '[') ||
     (valid[MD_BODY_CLOSE] && l->lookahead == ']') ||
     (valid[MD_COMMENT] && l->lookahead == '/') ||

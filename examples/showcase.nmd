@@ -1,4 +1,4 @@
-@!(title: "Markdown frontend")
+@!{ title: "Markdown frontend" }
 # Notist in Markdown
 
 **strong**, *emphasis* and ~~strike~~. `#bad()` stays code.
@@ -9,7 +9,7 @@
 1. First
 2. Second with #badge(label: r#"tag"#)
 
-@(id: "panel")
+@{ id: "panel" }
 #panel(title: "Demo")[
 ## Nested Markdown
 

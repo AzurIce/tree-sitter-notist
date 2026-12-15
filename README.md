@@ -2,8 +2,8 @@
 
 Tree-sitter grammars for Notist: `.not` code modules (with embedded Markdown
 content literals `[...]`), and `.nmd` / `.notmd` / opt-in `.md` Markdown
-documents with Notist extensions (`@!(...)`, `@(...)`, `#import`, `#call`,
-`#(expr)`).
+documents with Notist extensions (`@!{ ... }`, `@{ ... }`, `@Type`,
+`@Type(...)`, `@Type { ... }`, `#import`, `#call`, `#(expr)`).
 
 | File | Language | Grammar directory | Rust binding |
 | --- | --- | --- | --- |
@@ -11,10 +11,11 @@ documents with Notist extensions (`@!(...)`, `@(...)`, `#import`, `#call`,
 | `.nmd`, `.notmd` (opt-in `.md`) | `notist_markdown` | `notist-markdown` | `MARKDOWN_LANGUAGE` |
 | injected Markdown inline content | `notist_markdown_inline` | `notist-markdown-inline` | `MARKDOWN_INLINE_LANGUAGE` |
 
-`.not` parses Notist code modules (`import`, `fn`, `fn Type.method`, generics
-`<C: Type>` + `where` + `match`, `for`, `let`, `if/else`, parenthesized lists)
-and injects `notist_markdown` / `notist_markdown_inline` inside `[...]` content
-literals using the flank rule (`[inline]` vs `[ block ]`).
+`.not` parses Notist code modules (`import`, `struct`, `fn`, `fn Type.method`,
+generics `<C: Type>` + `where` + `match`, `for`, `let`, `if/else`, struct
+literals `C { x: 1 }`, `p"..."` path literals, parenthesized lists) and injects
+`notist_markdown` / `notist_markdown_inline` inside `[...]` content literals
+using the flank rule (`[inline]` vs `[ block ]`).
 
 ## Supported syntax
 
@@ -24,7 +25,8 @@ literals using the flank rule (`[inline]` vs `[ block ]`).
 - `[label](target "title")`, `![alt](target)`, and `[[path#id|label]]` links.
 - Nested block comments and line comments, preserving Markup's `://` exemption.
 - `#module.name<ct>(args)[body]`, `#name[body]`, `#name` references, and
-  `@(dict)` / `@!(dict)` annotations. Call parts and path segments are adjacent;
+  next-gen `@` / `@!` annotations (`@Type`, `@Type(...)`, `@Type { ... }`,
+  `@{ ... }`, `@!{ ... }`). Call parts and path segments are adjacent;
   `#(...)` and the removed anonymous `#[body]` form remain prose. Use explicit
   `#node[body]` for transparent content. Reference legality is checked by Notist.
 - File-level `#import "relative.notc" as name;` and Code `import` declarations,
@@ -46,16 +48,14 @@ literals using the flank rule (`[inline]` vs `[ block ]`).
   Both content frontends support the corresponding `#for` entry point.
 
 ```not
-@(id: "intro")
-= Introduction
-#widgets.panel(title: "Demo")[
-*Hello* from [[guide.not#syntax|Notist]].
-]
-```
+struct Tag(String);
+struct Agent {
+  human: Bool = false,
+  cover: Path = p"./cover.png",
+}
 
-```notc
-fn panel(title?: String)[children: BlockContent] -> BlockContent;
-fn math<C: Type = InlineContent>(text: String) -> C;
+fn panel(title: String, open: Bool = false)[body: Block = blocks(())] -> Block;
+fn math<C: Type = Inline>(text: String) -> C;
 fn double(n: Int) -> Int { n * 2 }
 ```
 

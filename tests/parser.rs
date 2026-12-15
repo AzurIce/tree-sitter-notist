@@ -128,6 +128,60 @@ where C == Inline || C == Block
 }
 
 #[test]
+fn structs_literals_paths_and_outline_parse() {
+    let src = r#"
+struct Wide;
+struct Tag(String);
+struct Measure(String = "wide");
+struct Agent {
+  human: Bool = false,
+  prompt: String = "",
+  cover: Path = p"./cover.png",
+}
+
+fn Agent.is_locked(self) -> Bool {
+  self.human
+}
+
+fn demo(flag: Bool, items: List<Int>) -> Bool {
+  let w = Wide;
+  let t = Tag("rust");
+  let a0 = Agent {};
+  let a1 = Agent { human: true };
+  let d = Data { title: "Spec", data-level: "1" };
+  let p = p".".join("assets");
+  let branch = if flag { a1.human } else { a0.human };
+  let mapped = for x in items { x + 1 };
+  let grouped = if (Agent { human: true }).human { t.0 == "rust" } else { false };
+  w == Wide && branch && grouped && d.len() == 2 && mapped.len() == 0 && p == p"./assets"
+}
+"#;
+    let tree = parse(src);
+    assert_eq!(text_of(&tree, src, "struct_declaration").len(), 4);
+    assert_eq!(text_of(&tree, src, "struct_literal").len(), 4);
+    assert_eq!(
+        text_of(&tree, src, "path_literal"),
+        ["p\"./cover.png\"", "p\".\"", "p\"./assets\""]
+    );
+    assert_eq!(text_of(&tree, src, "tuple_index"), ["0"]);
+    let query = Query::new(&notist::LANGUAGE.into(), notist::OUTLINE_QUERY).unwrap();
+    let mut cursor = QueryCursor::new();
+    let mut names = Vec::new();
+    let mut matches = cursor.matches(&query, tree.root_node(), src.as_bytes());
+    while let Some(m) = matches.next() {
+        for cap in m.captures {
+            if query.capture_names()[cap.index as usize] == "name" {
+                names.push(&src[cap.node.byte_range()]);
+            }
+        }
+    }
+    assert_eq!(
+        names,
+        ["Wide", "Tag", "Measure", "Agent", "Agent.is_locked", "demo"]
+    );
+}
+
+#[test]
 fn incremental_edits_match_fresh_parses() {
     let mut p = parser();
     let old = "fn a() -> Int { 1 }\nfn b() -> Int { 2 }\n";
