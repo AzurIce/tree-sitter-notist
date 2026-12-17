@@ -114,7 +114,7 @@ fn injected(source: &str) -> Vec<Tree> {
 
 #[test]
 fn markdown_current_imports_paths_and_loops() {
-    let source = "#import \"lib.notc\": panel as box, label,;\n\n#import \"common.notc\": *;\n\n#link(p\"./guide.not\")[**Guide**]\n\n#for x in (\"a\", \"b\") [\n## Heading\n\n#text(text: x)\n]\n\n#for x in make_array() { [#text(text: x)] }\n";
+    let source = "#import \"lib.not\": panel as box, label,;\n\n#import \"common.not\": *;\n\n#link(p\"./guide.not\")[**Guide**]\n\n#for x in (\"a\", \"b\") [\n## Heading\n\n#text(text: x)\n]\n\n#for x in make_array() { [#text(text: x)] }\n";
     let trees = injected(source);
     assert_eq!(texts(&trees, source, "import_declaration").len(), 2);
     assert_eq!(texts(&trees, source, "import_member").len(), 2);
@@ -124,7 +124,7 @@ fn markdown_current_imports_paths_and_loops() {
 }
 #[test]
 fn current_imports_and_header_expressions() {
-    let source = "#import \"lib.notc\" as lib;\n\n#lib.math<InlineContent>(text: lib.label(1 + 2))[#children]\n\n#[removed]\n";
+    let source = "#import \"lib.not\" as lib;\n\n#lib.math<InlineContent>(text: lib.label(1 + 2))[#children]\n\n#[removed]\n";
     let trees = injected(source);
     assert_eq!(texts(&trees, source, "import_declaration").len(), 1);
     assert_eq!(texts(&trees, source, "call").len(), 1);
@@ -181,7 +181,7 @@ fn shared_literals_and_markdown_flanks() {
     assert_eq!(texts(&trees, source, "boolean"), vec!["true", "false"]);
 }
 #[test]
-fn next_gen_annotations_and_prose_boundaries() {
+fn document_block_and_chained_annotations() {
     let source = r#"@!{ title: "Spec", cover: p"./banner.png" }
 @!meta.Wide
 @!meta.Agent {
@@ -221,6 +221,171 @@ Inline @Wide@Tag("a")@{ class: "hi" }**bold**, plus foo@bar.com and contact @Ali
     assert_eq!(
         texts(&trees, source, "path_literal"),
         vec!["p\"./banner.png\""]
+    );
+}
+
+#[test]
+fn markdown_links_and_prose_do_not_open_comments() {
+    let source = r#"- [组件](https://github.com/AzurIce/notist-components)：KaTeX、Typst，**后文** #badge(42)
+
+![图](//cdn.example.org/a.png "标题") 和 `https://example.org` // 正文 **结束**
+
+#panel[链接 [文档](http://example.org/a_(b)) / <https://example.org>]
+
+#wrap([see [docs](https://example.org/docs) and `)`])
+
+| Link | Text |
+| --- | --- |
+| [A](https://user@host/path#top) | /* literal */ |
+"#;
+    let trees = injected(source);
+    assert!(texts(&trees, source, "comment").is_empty());
+    assert_eq!(
+        texts(&trees, source, "link_destination"),
+        [
+            "https://github.com/AzurIce/notist-components",
+            "//cdn.example.org/a.png",
+            "http://example.org/a_(b)",
+            "https://example.org/docs",
+            "https://user@host/path#top",
+        ]
+    );
+    assert_eq!(
+        texts(&trees, source, "strong_emphasis"),
+        ["**后文**", "**结束**"]
+    );
+    assert_eq!(
+        texts(&trees, source, "uri_autolink"),
+        ["<https://example.org>"]
+    );
+    assert_eq!(
+        texts(&trees, source, "code_span"),
+        ["`https://example.org`", "`)`"]
+    );
+    assert!(texts(&trees, source, "call").contains(&"#badge(42)"));
+    assert!(
+        texts(&trees, source, "call")
+            .contains(&"#wrap([see [docs](https://example.org/docs) and `)`])")
+    );
+    assert!(texts(&trees, source, "annotation").is_empty());
+}
+
+#[test]
+fn inline_code_keeps_comments_in_imports_arguments_blocks_and_operators() {
+    let source = r#"#import "lib.not" as lib // import
+
+#sum(12 /* outer /* inner */ end */ / 2, // argument
+  3)
+
+#show({ let x /* binding */ = 1; if true { x } /* branch */ else { 2 } }) // prose
+
+#for item /* loop */ in (1, 2) [#item]
+"#;
+    let trees = injected(source);
+    assert_eq!(
+        texts(&trees, source, "comment"),
+        [
+            "// import",
+            "/* outer /* inner */ end */",
+            "// argument",
+            "/* binding */",
+            "/* branch */",
+            "/* loop */",
+        ]
+    );
+    assert_eq!(texts(&trees, source, "operator"), ["/"]);
+}
+
+#[test]
+fn annotation_contexts_preserve_prose_and_nested_markdown() {
+    let source = r#"@!Data { title: "https://example.org" }
+@!meta.Tag("v1")
+
+@meta.Measure()
+@Data { id: "first", data-level: "1" }
+# Title
+
+邮件 foo@bar.com，中文@Tag(1) x@Tag(2) ７@Tag(3) _@Tag(4)_ foo_@Tag(5) _emph_@Tag(6).
+
+Prose @!{ id: "not-a-document" } @!Tag(1) @Tag (lead) @Alice @坏名(1) @bad-name(1) @A@Bob meet.
+
+正文，@meta.Tag("a")@Wide@{ id: "x" }**bold** and 🍊@Agent { human: true }*text*.
+
+Plain @Tag(1)@Alice
+
+\@Tag(1) `@Tag(2)` [@Wide**link**](https://example.org/@Tag(3)) @(id: "old") @!(title: "old")
+"#;
+    let trees = injected(source);
+    assert_eq!(
+        texts(&trees, source, "annotation"),
+        [
+            r#"@!Data { title: "https://example.org" }"#,
+            r#"@!meta.Tag("v1")"#,
+            "@meta.Measure()",
+            r#"@Data { id: "first", data-level: "1" }"#,
+            r#"@meta.Tag("a")"#,
+            "@Wide",
+            r#"@{ id: "x" }"#,
+            "@Agent { human: true }",
+            "@Tag(1)",
+            "@Wide",
+        ]
+    );
+    assert_eq!(
+        texts(&trees, source, "emphasis"),
+        ["_@Tag(4)_", "_emph_", "*text*"]
+    );
+    assert_eq!(
+        texts(&trees, source, "link_destination"),
+        ["https://example.org/@Tag(3)"]
+    );
+}
+
+#[test]
+fn document_annotations_need_a_line_start_even_inside_an_injected_range() {
+    let source =
+        "  @!meta.Wide\n   @Wide\n# @!Tag(1)\n\nInline @!{ id: 1 }\n\n#panel[hi @!Tag(2)]\n";
+    let trees = injected(source);
+    assert_eq!(
+        texts(&trees, source, "annotation"),
+        ["@!meta.Wide", "@Wide"]
+    );
+}
+
+#[test]
+fn annotation_markers_and_paths_have_scoped_highlights() {
+    let source =
+        "@!meta.Tag(\"v1\")\n@Wide@Agent { human: true }@{ id: \"x\" }**text** foo@bar.com";
+    let mut p = parser(true);
+    let tree = p.parse(source, None).unwrap();
+    let query = Query::new(
+        &p.language().unwrap(),
+        notist::MARKDOWN_INLINE_HIGHLIGHTS_QUERY,
+    )
+    .unwrap();
+    let mut cursor = QueryCursor::new();
+    let mut captures = cursor.captures(&query, tree.root_node(), source.as_bytes());
+    let mut actual = Vec::new();
+    while let Some((m, index)) = captures.next() {
+        let c = m.captures[*index];
+        let name = query.capture_names()[c.index as usize];
+        if matches!(name, "attribute" | "type" | "property") {
+            actual.push((name, &source[c.node.byte_range()]));
+        }
+    }
+    assert_eq!(
+        actual,
+        [
+            ("attribute", "@!"),
+            ("type", "meta.Tag"),
+            ("attribute", "@"),
+            ("type", "Wide"),
+            ("attribute", "@"),
+            ("type", "Agent"),
+            ("property", "human"),
+            ("attribute", "@"),
+            ("property", "id"),
+        ],
     );
 }
 
@@ -292,6 +457,8 @@ fn incremental_markdown_scanners_match_fresh_trees() {
             include_str!("../examples/showcase.nmd"),
             include_str!("../examples/guide.notmd"),
             include_str!("../examples/current.nmd"),
+            "中文@Tag(1) @Wide@Tag(2)**ok** _text_@Tag(1) [文档](https://example.org) 后文",
+            "@!meta.Tag(1)\n\n#sum(12 /* nested /* ok */ */ / 2, // note\n3) // prose",
         ] {
             for (offset, ch) in original.char_indices() {
                 let mut p = parser(inline);

@@ -18,7 +18,7 @@ enum Token {
   LINK_OPEN, EMBED_START, LINK_LABEL_CLOSE, LINK_DESTINATION,
   RAW_INLINE, RAW_FENCE_START, RAW_CONTENT, RAW_FENCE_END, MATH,
   COMMENT, TABLE_START, TABLE_ROW, TABLE_DELIMITER,
-  ANNOTATION_START, MODULE_ANNOTATION_START, CHAINED_ANNOTATION_START, IMPORT_START, PATH_DOT, ARGUMENTS_OPEN, COMPTIME_OPEN,
+  IMPORT_START, PATH_DOT, ARGUMENTS_OPEN, COMPTIME_OPEN,
   COMPTIME_CLOSE, OR_OPERATOR, AND_OPERATOR, EQUALITY_OPERATOR, COMPARE_OPERATOR, SUM_OPERATOR, PRODUCT_OPERATOR,
   PATH_LITERAL, FOR_START,
   MD_BLOCK_CONTENT_TOK, MD_INLINE_CONTENT_TOK,
@@ -30,7 +30,6 @@ typedef struct {
   uint32_t fence_indent;
   bool previous_space;
   bool line_prefix;
-  bool previous_colon;
 } Scanner;
 
 NOTIST_SCANNER_STORAGE void *tree_sitter_notist_external_scanner_create(void) { Scanner *s = calloc(1, sizeof(Scanner)); s->line_prefix = true; return s; }
@@ -44,21 +43,19 @@ NOTIST_SCANNER_STORAGE unsigned tree_sitter_notist_external_scanner_serialize(vo
   }
   buffer[8] = s->previous_space;
   buffer[9] = s->line_prefix;
-  buffer[10] = s->previous_colon;
-  return 11;
+  return 10;
 }
 NOTIST_SCANNER_STORAGE void tree_sitter_notist_external_scanner_deserialize(void *p, const char *buffer, unsigned length) {
   Scanner *s = p;
   memset(s, 0, sizeof(*s));
   s->line_prefix = true;
-  if (length != 11) return;
+  if (length != 10) return;
   for (unsigned i = 0; i < 4; i++) {
     s->fence |= (uint32_t)(uint8_t)buffer[i] << (8 * i);
     s->fence_indent |= (uint32_t)(uint8_t)buffer[4 + i] << (8 * i);
   }
   s->previous_space = buffer[8] != 0;
   s->line_prefix = buffer[9] != 0;
-  s->previous_colon = buffer[10] != 0;
 }
 
 static void advance_notist(TSLexer *l) { l->advance(l, false); }
@@ -160,7 +157,6 @@ static bool ident_start(int32_t c) { return c == '_' || IN_RANGES(c, alphabetic_
 static bool ident_continue(int32_t c) { return ident_start(c) || c == '-' || IN_RANGES(c, number_ranges); }
 static bool emit(Scanner *s, TSLexer *l, enum Token token, bool last_space) {
   s->previous_space = last_space;
-  if (token != TEXT) s->previous_colon = false;
   if (token == NEWLINE) s->line_prefix = true;
   else if (token == TEXT) s->line_prefix &= last_space;
   else s->line_prefix = false;
@@ -263,6 +259,16 @@ static bool balanced(TSLexer *l, int32_t open, int32_t close, bool blocks) {
       if (!balanced(l, '(', ')', blocks)) return false;
       continue;
     }
+    // A content literal in a code expression has Markdown delimiter and
+    // comment rules. Its URLs and code spans must not end the outer probe.
+    if (c == '[') {
+      advance_notist(l);
+      bool block = false;
+      if (!notist_md_body(l, false, &block)) return false;
+      advance_notist(l);
+      if (open == '[') return true;
+      continue;
+    }
     if (c == '"') { string_tail(l, 0); continue; }
     if (c == 'r') {
       advance_notist(l);
@@ -316,52 +322,6 @@ static bool call_path_info(TSLexer *l, bool *is_import, bool *is_for) {
   }
 }
 static bool call_path(TSLexer *l) { return call_path_info(l, NULL, NULL); }
-
-static bool scan_annotation_tail(TSLexer *l, bool multiline, bool *has_delims, bool *had_space) {
-  if (had_space) *had_space = false;
-  if (l->lookahead == '{') {
-    if (has_delims) *has_delims = true;
-    return balanced(l, '{', '}', multiline);
-  }
-  if (!call_path(l)) return false;
-  if (l->lookahead == '(') {
-    if (has_delims) *has_delims = true;
-    return balanced(l, '(', ')', multiline);
-  }
-  while (l->lookahead == ' ' || l->lookahead == '\t') {
-    advance_notist(l);
-    if (had_space) *had_space = true;
-  }
-  if (l->lookahead == '{') {
-    if (has_delims) *has_delims = true;
-    return balanced(l, '{', '}', multiline);
-  }
-  if (has_delims) *has_delims = false;
-  return true;
-}
-
-static bool bare_unit_followed_by_target(TSLexer *l, bool block_line, bool had_space) {
-  if (!had_space) {
-    for (;;) {
-      int32_t next = l->lookahead;
-      if (next == '*' || next == '~' || next == '`' || next == '[' || next == '$' || next == '#') {
-        return true;
-      }
-      if (next == '@') {
-        advance_notist(l);
-        bool delims = false, ws = false;
-        if (!scan_annotation_tail(l, block_line, &delims, &ws)) return false;
-        if (delims) return true;
-        if (ws) {
-          return block_line && (l->eof(l) || newline(l->lookahead) || l->lookahead == '#' || l->lookahead == '@');
-        }
-        continue;
-      }
-      break;
-    }
-  }
-  return block_line && (l->eof(l) || newline(l->lookahead) || l->lookahead == '#' || l->lookahead == '@');
-}
 
 static bool style_mate(TSLexer *l, int32_t marker) {
   if (space(l->lookahead) || l->eof(l) || l->lookahead == marker) return false;
@@ -551,7 +511,6 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
   if (s->fence && (valid[RAW_CONTENT] || valid[RAW_FENCE_END])) return scan_raw_region(s, l, valid);
   if (l->eof(l)) return false;
   int32_t c = l->lookahead;
-  bool was_colon = s->previous_colon;
   unsigned column = l->get_column(l);
   // Probe the gap together with an infix operator/call suffix. Keeping it in
   // this token avoids a GLR branch per precedence level on every space.
@@ -563,7 +522,13 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
     c = l->lookahead;
     if (c == '/' && valid[COMMENT]) {
       advance_notist(l); l->mark_end(l);
-      if (scan_comment(l)) return finish(s, l, COMMENT, false);
+      if (scan_comment(l)) {
+        // The next infix probe skips the gap. Include that lookahead in the
+        // dependency range so restoring an operator invalidates recovery here.
+        l->mark_end(l);
+        while (space(l->lookahead)) advance_notist(l);
+        return emit(s, l, COMMENT, false);
+      }
       if (valid[PRODUCT_OPERATOR]) return emit(s, l, PRODUCT_OPERATOR, false);
       return false;
     }
@@ -667,10 +632,9 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
   }
   if (valid[STRING] && c == '"' && string_tail(l, 0)) return finish(s, l, STRING, false);
 
-  s->previous_colon = c == ':';
   // Every speculative markup probe retains a short fallback token end.
   if (valid[TEXT]) { advance_notist(l); l->mark_end(l); }
-  else if (c == '#' || c == '@' || c == '[' || c == ']' || c == '*' || c == '_' ||
+  else if (c == '#' || c == '[' || c == ']' || c == '*' || c == '_' ||
            c == '~' || c == '`' || c == '$' || c == '/' || c == '=' || c == '-' || c == '+' || c == '!' || c == '|') {
     advance_notist(l); l->mark_end(l);
   } else return false;
@@ -689,10 +653,7 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
     }
     return valid[TEXT] && emit(s, l, TEXT, false);
   }
-#ifdef NOTIST_CODE
-  was_colon = false;
-#endif
-  if (c == '/' && !was_colon && valid[COMMENT] && scan_comment(l)) return finish(s, l, COMMENT, false);
+  if (c == '/' && valid[COMMENT] && scan_comment(l)) return finish(s, l, COMMENT, false);
   if (c == '[' && valid[BODY_OPEN]) return emit(s, l, BODY_OPEN, false);
   if (c == ']' && valid[WIKI_CLOSE] && l->lookahead == ']') { advance_notist(l); return finish(s, l, WIKI_CLOSE, false); }
   if (c == ']' && valid[BODY_CLOSE]) return emit(s, l, BODY_CLOSE, false);
@@ -708,32 +669,6 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
       if (valid[FOR_START] && is_for && space(l->lookahead)) return finish(s, l, FOR_START, false);
       if (l->lookahead == '(' && !balanced(l, '(', ')', false)) return valid[TEXT] && emit(s, l, TEXT, false);
       return valid[CALL_START] && emit(s, l, CALL_START, false);
-    }
-  }
-  if (c == '@') {
-    if (valid[MODULE_ANNOTATION_START] && l->lookahead == '!') {
-      advance_notist(l); l->mark_end(l);
-      bool delims = false, ws = false;
-      if (scan_annotation_tail(l, true, &delims, &ws)) {
-        if (delims || l->eof(l) || newline(l->lookahead) || l->lookahead == '@') {
-          return emit(s, l, MODULE_ANNOTATION_START, false);
-        }
-      }
-      return valid[TEXT] && emit(s, l, TEXT, false);
-    }
-    if (valid[CHAINED_ANNOTATION_START] && l->lookahead != '!') {
-      bool delims = false, ws = false;
-      if (scan_annotation_tail(l, false, &delims, &ws)) {
-        return emit(s, l, CHAINED_ANNOTATION_START, false);
-      }
-    }
-    if (valid[ANNOTATION_START] && l->lookahead != '!') {
-      bool delims = false, ws = false;
-      if (scan_annotation_tail(l, column == 0, &delims, &ws)) {
-        if (delims || bare_unit_followed_by_target(l, column == 0, ws)) {
-          return emit(s, l, ANNOTATION_START, false);
-        }
-      }
     }
   }
   if (c == '=' && valid[HEADING_MARKER] && column == 0) {
@@ -817,7 +752,7 @@ NOTIST_SCANNER_STORAGE bool tree_sitter_notist_external_scanner_scan(void *paylo
       s->line_prefix &= last_space;
       while (!l->eof(l) && !newline(l->lookahead) &&
              !(l->lookahead < 128 && strchr("#@[]*_~`$/=+-!|\\", l->lookahead))) {
-        last_space = space(l->lookahead); s->line_prefix &= last_space; s->previous_colon = l->lookahead == ':'; advance_notist(l); l->mark_end(l);
+        last_space = space(l->lookahead); s->line_prefix &= last_space; advance_notist(l); l->mark_end(l);
       }
       return emit(s, l, TEXT, last_space);
     }

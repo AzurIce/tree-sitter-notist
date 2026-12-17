@@ -14,7 +14,6 @@ module.exports = grammar({
     $._link_open, $._embed_start, $._link_label_close, $._link_destination,
     $._raw_inline, $._raw_fence_start, $._raw_content, $._raw_fence_end, $._math,
     $.comment, $._table_start, $._table_row, $._table_delimiter,
-    $._annotation_start, $._module_annotation_start, $._chained_annotation_start,
     $._import_start, $._path_dot, $._arguments_open, $._comptime_open,
     $._comptime_close, $._or_operator, $._and_operator, $._equality_operator,
     $._compare_operator, $._sum_operator, $._product_operator,

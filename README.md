@@ -1,6 +1,6 @@
 # tree-sitter-notist
 
-Tree-sitter grammars for Notist: `.not` code modules (with embedded Markdown
+Tree-sitter parses Notist `.not` code modules (with embedded Markdown
 content literals `[...]`), and `.nmd` / `.notmd` / opt-in `.md` Markdown
 documents with Notist extensions (`@!{ ... }`, `@{ ... }`, `@Type`,
 `@Type(...)`, `@Type { ... }`, `#import`, `#call`, `#(expr)`).
@@ -19,17 +19,18 @@ using the flank rule (`[inline]` vs `[ block ]`).
 
 ## Supported syntax
 
-- Headings, unordered/ordered list markers (`-`/`+`), dividers and pipe tables.
-- `*strong*`, `_emphasis_`, `~strike~`, escapes and explicit paragraph breaks.
-- Inline raw spans, fenced raw blocks, and opaque inline/block math payloads.
-- `[label](target "title")`, `![alt](target)`, and `[[path#id|label]]` links.
-- Nested block comments and line comments, preserving Markup's `://` exemption.
-- `#module.name<ct>(args)[body]`, `#name[body]`, `#name` references, and
-  next-gen `@` / `@!` annotations (`@Type`, `@Type(...)`, `@Type { ... }`,
-  `@{ ... }`, `@!{ ... }`). Call parts and path segments are adjacent;
-  `#(...)` and the removed anonymous `#[body]` form remain prose. Use explicit
-  `#node[body]` for transparent content. Reference legality is checked by Notist.
-- File-level `#import "relative.notc" as name;` and Code `import` declarations,
+- Markdown headings, lists, quotes, pipe tables, emphasis, links, images, raw
+  spans, fenced code blocks, and inline or block math.
+- Notist line comments and nested block comments in code, including call
+  arguments and annotation fields. In Markdown prose, link destinations and
+  code spans, `//` and `/*` remain literal.
+- `#module.name<ct>(args)[body]`, `#name[body]`, `#name` references and
+  `#(expr)` interpolation. Call parts and path segments are adjacent.
+  Notist checks where bare references are legal.
+- Element annotations (`@`) and document annotations (`@!`). Both support
+  unit, tuple and named structs, explicit `Data` dictionaries, and `{ ... }`
+  shorthand.
+- File-level `#import "relative.not" as name` and module `import` declarations,
   including member selection (`: name as alias, other`) and wildcard selection (`: *`).
 - Shared literals: Unit `()`, Bool, integer/decimal numbers, adjacent negative
   numbers, grouping `(x)`, arrays `(,)` / `(x,)`, dicts `(:)` / `(key: value)`,
@@ -37,7 +38,7 @@ using the flank rule (`[inline]` vs `[ block ]`).
 - Adjacent single-line Path literals (`p"./guide.not"`) in shared values, defaults,
   annotations and expressions. Path validation and source-relative binding belong
   to Notist, not the editor grammar.
-- `.notc` `fn` declarations with optional compile-time and ordinary parameter
+- `.not` `fn` declarations with optional compile-time and ordinary parameter
   lists, required/optional/defaulted parameters, a `[children: Type]` mount,
   recursive qualified types, literal defaults, and trailing commas.
   Code keywords are reserved throughout Code. Hyphenated and Unicode
@@ -84,6 +85,36 @@ Code spans, fenced code, strings and math shield Notist markers.
 ]
 ```
 
+### Attribute annotations
+
+```nmd
+@!{ title: "Guide", cover: p"./cover.png" }
+@!meta.Wide
+@!meta.Agent {
+  human: true,
+}
+
+@meta.Tag("rust")
+@Data { id: "intro" }
+# Introduction
+
+See @Wide@Tag("a")@{ class: "hi" }**this text** and [docs](https://example.org).
+```
+
+A document annotation starts a line. Element annotations can stand on their
+own before a block or attach to inline content. A bare inline unit needs an
+immediate formatting delimiter, call or another valid annotation. Tuple
+arguments are adjacent to the type name. Horizontal space is allowed before
+a named body. Each segment of an annotation path uses ASCII letters, digits
+and underscores, beginning with a letter or underscore.
+
+The boundary before `@` uses Unicode letters and numbers plus underscore.
+Email addresses, `contact @Alice`, `@Bob (lead)` and `中文@Tag(1)` stay prose.
+Highlight queries capture the marker as `@attribute`, the type path as
+`@type` and the dictionary keys as `@property`.
+
+### Injections
+
 Register **both** Markdown languages and their `injections.scm` queries. The
 block grammar injects inline regions, table cells and standalone Notist
 constructs into `notist_markdown_inline`. A call body with whitespace on both
@@ -108,35 +139,14 @@ checkboxes, wikilinks and metadata frontmatter are not enabled.
 
 ## Native editor tree and boundaries
 
-This parser produces an editor syntax tree. Notist's own parser/lowering owns
-semantic diagnostics, registry validation, paragraph grouping, indentation-based
-list grouping, section nesting and native content-flank classification. Headings are
-flat nodes; lists expose individual markers; all call children use a
-`content_block` node. Bare URLs remain prose.
-Import placement, literal-default validity and other semantic restrictions remain
-Notist's responsibility; the editor grammar does not load imported modules.
-`where` constraints and loop element types are parsed but not evaluated or checked.
-
-Tables validate the header/delimiter width and alignment cells, and expose
-opaque logical row nodes. Cell contents do not receive nested syntax captures.
-Table recognition starts at column zero with a prose character or `|`; headers
-starting with a styled span or a content call are currently treated as prose.
-Subsequent table rows must contain an unescaped outer pipe. Nested list/body
-indentation is not used to recognize tables or raw fences.
-
-Styles skip paired raw regions while searching for their closing delimiter and
-stop at blank lines or block boundaries. Complex delimiter nesting and
-link labels containing opaque bracket payloads can differ from the reference
-parser. Styles are recognized in heading titles using the same inline rules.
-Incomplete markup markers usually fall back to text; malformed signatures,
-annotations, call literals and unclosed raw blocks may expose Tree-sitter error
-or missing nodes. Unclosed strings/comments stay opaque for editing; Notist
-reports their lexical diagnostics.
+The syntax tree retains Markdown sections, table cells, Notist call bodies
+and annotation boundaries. A bare URL stays prose. Markdown links and
+autolinks expose their own URI nodes. Notist handles type checking, import
+resolution, annotation attachment and diagnostics for incomplete input.
 
 Each grammar has its own `highlights.scm`, `folds.scm`, `indents.scm`,
-`outline.scm`, and `brackets.scm`. The Rust crate exports all four languages,
-node type JSON, query sets, and Markdown injection queries. Editors register the
-languages they need and use the corresponding directory's queries. No LSP or editor plugin is bundled.
+`outline.scm`, and `brackets.scm`. The Rust crate exports all three languages,
+node type JSON and query sets, including the injection queries.
 
 ## Development
 
@@ -158,8 +168,7 @@ and each frontend's `test/corpus/` directory. Rust integration tests check node 
 queries, recovery, and incremental edits against fresh trees including ranges.
 
 ```sh
-tree-sitter parse -p . examples/showcase.not
-tree-sitter parse -p notist-code examples/signatures.notc
+tree-sitter parse -p . examples/current.not
 tree-sitter parse -p notist-markdown examples/showcase.nmd
 tree-sitter highlight examples/guide.notmd
 cargo package --allow-dirty
@@ -173,18 +182,11 @@ using Node's Unicode `Alphabetic`/`Number` properties; the checked-in table
 records its Unicode version. Regenerate it only when intentionally updating
 Unicode data, then regenerate all parsers and run the tests.
 
-With Emscripten available, build the four editor WASM artifacts:
+Use the Tree-sitter CLI with a WASI SDK to build all three editor grammars.
 
 ```sh
-tree-sitter build --wasm .
-tree-sitter build --wasm notist-code
-tree-sitter build --wasm notist-markdown
-tree-sitter build --wasm notist-markdown-inline
+npm run build:wasm
 ```
-
-The `.notc` scanner wrapper compiles the shared scanner under separate exported
-symbols. Cargo and Tree-sitter both track its shared C source and Unicode header
-when deciding whether to rebuild.
 
 ## License
 

@@ -25,6 +25,6 @@ CommonMark plus table/strikethrough options, expose Notist literal/header nodes,
 and inject call bodies recursively into the appropriate Markdown grammar.
 
 To update, replace the unmodified upstream inputs at the pinned revision,
-reapply these scanner changes, regenerate all four parsers, and run the corpus
+reapply these scanner changes, regenerate all three parsers, and run the corpus
 and Rust integration tests. Do not enable upstream extensions via environment
 variables; common/markdown-options.js fixes the frontend's options.

@@ -1,7 +1,7 @@
 ==================
 Imports and expression headers
 ==================
-#import "lib.notc" as lib;
+#import "lib.not" as lib;
 #lib.math<InlineContent>(text: lib.label(1 + 2))[#children]
 
 ---

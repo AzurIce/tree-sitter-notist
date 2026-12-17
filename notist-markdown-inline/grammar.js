@@ -7,9 +7,14 @@ const contexts = {};
 for (const link of ['', '_no_link']) {
   for (const delimiter of ['', '_no_star', '_no_underscore', '_no_tilde']) {
     contexts[`_inline_element${delimiter}${link}`] = ($, previous) =>
-      choice($.call, $.interpolation, $.reference, $.import_declaration, $.markup_for_expression, $._annotation_chain, $.math, previous);
+      choice($.call, $.interpolation, $.reference, $.import_declaration, $.markup_for_expression, $._annotation_chain, $._word_with_at, $.math, previous);
   }
 }
+// Document, block and inline annotations share the same five surface forms.
+// The scanner decides which markers are valid at a given Markdown boundary.
+const annotationValue = $ => field('value', choice(
+  $.struct_body, prec.dynamic(2, $.struct_literal), prec.dynamic(2, $.annotation_call), $.path,
+));
 module.exports = grammar(markdown, {
   name: 'notist_markdown_inline',
   extras: ($, previous) => [...previous, $.comment],
@@ -21,7 +26,7 @@ module.exports = grammar(markdown, {
     $._import_start, $._path_dot, $._arguments_open, $._comptime_open,
     $._comptime_close, $._or_operator, $._and_operator, $._equality_operator,
     $._compare_operator, $._sum_operator, $._product_operator,
-    $.path_literal, $._for_start, $._import_end,
+    $.path_literal, $._for_start, $._import_end, $._code_trivia, $._word_with_at,
   ],
   conflicts: ($, previous) => [...previous, [$.dict], [$.array], [$.arguments], [$.annotation, $.struct_literal], [$._chained_annotation, $.struct_literal], ...require('../common/code-conflicts')($)],
   rules: {
@@ -29,12 +34,15 @@ module.exports = grammar(markdown, {
     ...require('../common/code'),
     ...contexts,
     _annotation_chain: $ => prec.right(seq($.annotation, repeat(alias($._chained_annotation, $.annotation)))),
-    _chained_annotation: $ => seq(
-      alias($._chained_annotation_start, '@'),
-      field('value', choice($.struct_body, prec.dynamic(2, $.struct_literal), prec.dynamic(2, $.annotation_call), $.path)),
+    annotation: $ => seq(
+      choice(alias($._annotation_start, '@'), alias($._module_annotation_start, '@!')),
+      annotationValue($),
     ),
-    // Preserve upstream whitespace bookkeeping outside Notist literal contexts.
-    _trivia: $ => choice($._whitespace_ge_2, / /, $._newline_token),
+    _chained_annotation: $ => seq(alias($._chained_annotation_start, '@'), annotationValue($)),
+    annotation_call: $ => seq(field('type', $.path), field('arguments', $.arguments)),
+    // The scanner never emits _code_trivia. Its presence in valid_symbols
+    // distinguishes code gaps from Markdown, where comment is also an extra.
+    _trivia: $ => choice($._whitespace_ge_2, / /, $._newline_token, $._code_trivia),
     content_block: $ => seq(alias($._body_open, '['),
       optional(choice($.markdown_block_content, $.markdown_inline_content)),
       alias($._body_close, ']')),

@@ -13,7 +13,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: npm ci
       - run: npm run generate
-      - run: git diff --exit-code -- src notist-code/src notist-markdown/src notist-markdown-inline/src
+      - run: git diff --exit-code -- src notist-markdown/src notist-markdown-inline/src
       - run: npm test
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings

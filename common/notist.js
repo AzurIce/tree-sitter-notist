@@ -1,4 +1,4 @@
-// Shared Notist call headers, annotations and literal syntax.
+// Shared Notist call headers and literal syntax.
 module.exports = {
   _whitespace: _ => /[ \t]+/,
   _trivia: $ => choice($._whitespace, $._newline),
@@ -24,11 +24,6 @@ module.exports = {
     repeat($._trivia), optional(','), repeat($._trivia))), ')'),
   named_argument: $ => seq(field('name', choice($.identifier, $.string)), ':',
     repeat($._trivia), field('value', $._expression)),
-  annotation: $ => seq(
-    choice(alias($._annotation_start, '@'), alias($._module_annotation_start, '@!')),
-    field('value', choice($.struct_body, prec.dynamic(2, $.struct_literal), prec.dynamic(2, $.annotation_call), $.path)),
-  ),
-  annotation_call: $ => seq(field('type', $.path), field('arguments', $.arguments)),
   struct_body: $ => seq(
     '{', repeat($._trivia),
     optional(seq(

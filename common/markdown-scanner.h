@@ -13,18 +13,52 @@
 #undef tree_sitter_notist_external_scanner_deserialize
 #undef tree_sitter_notist_external_scanner_scan
 
+// Notist's Markdown frontend accepts ASCII Ident(.Ident)* in attribute
+// headers. Calls and dictionary keys have their own identifier rules.
+static bool annotation_ident_start(int32_t c) {
+  return c == '_' || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+}
+static bool annotation_path(TSLexer *l) {
+  for (;;) {
+    if (!annotation_ident_start(l->lookahead)) return false;
+    do {
+      advance_notist(l);
+    } while (annotation_ident_start(l->lookahead) ||
+             (l->lookahead >= '0' && l->lookahead <= '9'));
+    if (l->lookahead != '.') return true;
+    advance_notist(l);
+  }
+}
+
+enum AnnotationForm {
+  INVALID_ANNOTATION, UNIT_ANNOTATION, SPACED_UNIT_ANNOTATION, DELIMITED_ANNOTATION,
+};
+
+// The marker is already consumed. An opening '(' must touch the path.
+// Spaces before '{' belong to the annotation, but separate a unit from text.
+static enum AnnotationForm scan_annotation_tail(TSLexer *l, bool multiline) {
+  if (l->lookahead != '{') {
+    if (!annotation_path(l)) return INVALID_ANNOTATION;
+    if (l->lookahead == '(') {
+      return balanced(l, '(', ')', multiline) ? DELIMITED_ANNOTATION : INVALID_ANNOTATION;
+    }
+    bool spaced = false;
+    while (l->lookahead == ' ' || l->lookahead == '\t') {
+      advance_notist(l);
+      spaced = true;
+    }
+    if (l->lookahead != '{') return spaced ? SPACED_UNIT_ANNOTATION : UNIT_ANNOTATION;
+  }
+  return balanced(l, '{', '}', multiline) ? DELIMITED_ANNOTATION : INVALID_ANNOTATION;
+}
+
 // Probe a standalone Notist construct after its initial # or @. No token end
 // is changed on a failed probe; the Markdown lexer can take the same source.
 static inline bool notist_md_construct_tail(TSLexer *l, int32_t marker) {
   if (marker == '@') {
     for (;;) {
       if (l->lookahead == '!') advance_notist(l);
-      bool delims = false, ws = false;
-      if (!scan_annotation_tail(l, true, &delims, &ws)) return false;
-      if (!ws && l->lookahead == '@') {
-        advance_notist(l);
-        continue;
-      }
+      if (scan_annotation_tail(l, true) == INVALID_ANNOTATION) return false;
       while (l->lookahead == ' ' || l->lookahead == '\t') advance_notist(l);
       if (l->lookahead == '@') {
         advance_notist(l);

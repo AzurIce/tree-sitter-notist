@@ -1,7 +1,7 @@
 ==================
 Member imports and paths in Markdown headers
 ==================
-#import "lib.notc": panel as box, label,;
+#import "lib.not": panel as box, label,;
 #link(p"./guide.not")[**guide**]
 #for x in ("a", "b") [**#text(text: x)**]
 

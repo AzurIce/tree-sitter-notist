@@ -588,88 +588,6 @@
         }
       ]
     },
-    "annotation": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_annotation_start"
-              },
-              "named": false,
-              "value": "@"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_module_annotation_start"
-              },
-              "named": false,
-              "value": "@!"
-            }
-          ]
-        },
-        {
-          "type": "FIELD",
-          "name": "value",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "struct_body"
-              },
-              {
-                "type": "PREC_DYNAMIC",
-                "value": 2,
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "struct_literal"
-                }
-              },
-              {
-                "type": "PREC_DYNAMIC",
-                "value": 2,
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "annotation_call"
-                }
-              },
-              {
-                "type": "SYMBOL",
-                "name": "path"
-              }
-            ]
-          }
-        }
-      ]
-    },
-    "annotation_call": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "type",
-          "content": {
-            "type": "SYMBOL",
-            "name": "path"
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "arguments",
-          "content": {
-            "type": "SYMBOL",
-            "name": "arguments"
-          }
-        }
-      ]
-    },
     "struct_body": {
       "type": "SEQ",
       "members": [
@@ -4023,18 +3941,6 @@
     {
       "type": "SYMBOL",
       "name": "_table_delimiter"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_annotation_start"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_module_annotation_start"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_chained_annotation_start"
     },
     {
       "type": "SYMBOL",

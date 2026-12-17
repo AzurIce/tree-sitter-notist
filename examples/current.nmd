@@ -3,7 +3,12 @@
 
 @!{ title: "Current Markdown", cover: p"./banner.png" }
 
+@meta.Wide
+@meta.Tag("rust")
+@Data { id: "intro" }
 # Heading
+
+[Guide](https://example.org/guide) with @Wide@Tag("a")**emphasis** and plain 中文@Tag(1).
 
 Value: #(1 + 2)
 
